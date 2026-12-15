@@ -12,6 +12,11 @@ import {
     getLanguage
 } from '../locales/i18n.js'
 
+import {
+    gradeMissingEnergy,
+    splitInput
+} from './energySplitModel.js'
+
 
 /* =========================================================
    AWTAAR — ENERGY WORLD UI
@@ -818,6 +823,8 @@ export default class EnergyWorldUI {
         this.experimentUI.appendChild(
             infoPanel
         )
+
+        this.appendEnergySplit(infoPanel)
 
         this.experimentUI.appendChild(
             controls
@@ -1634,6 +1641,138 @@ export default class EnergyWorldUI {
 
 
     /* =========================================================
+       ENERGY SPLIT
+       ========================================================= */
+
+    appendEnergySplit(infoPanel) {
+
+        this.energySplitGuess = null
+
+        const panel =
+            document.createElement('section')
+
+        panel.className = 'energy-split'
+        panel.style.pointerEvents = 'auto'
+
+        this.energySplitAsk =
+            document.createElement('p')
+
+        this.energySplitBars =
+            document.createElement('div')
+
+        this.energySplitChoices =
+            document.createElement('div')
+
+        this.energySplitResult =
+            document.createElement('p')
+
+        panel.append(
+            this.energySplitAsk,
+            this.energySplitBars,
+            this.energySplitChoices,
+            this.energySplitResult
+        )
+
+        this.energySplitChoices.addEventListener(
+            'click',
+            event => {
+
+                const choice =
+                    event.target?.dataset?.choice
+
+                if (!choice) {
+                    return
+                }
+
+                this.energySplitGuess = choice
+                this.renderEnergySplit()
+            }
+        )
+
+        infoPanel.append(panel)
+    }
+
+
+    renderEnergySplit() {
+
+        if (!this.energySplitAsk) {
+            return
+        }
+
+        const input =
+            this.energyConversionExperiment?.inputEnergy ?? 100
+
+        const fraction =
+            this.energyConversionExperiment?.conversionEfficiency ?? 0.82
+
+        const split =
+            splitInput(input, fraction)
+
+        const arabic =
+            getLanguage() !== 'en'
+
+        this.energySplitAsk.textContent =
+            arabic
+                ? `الدخل ${input.toFixed(0)} وحدة، والمفيد ${split.useful.toFixed(0)}. أين يذهب الباقي في هذا الرسم؟`
+                : `The input is ${input.toFixed(0)} units, and the useful output is ${split.useful.toFixed(0)}. Where does the rest go in this diagram?`
+
+        this.energySplitBars.replaceChildren()
+
+        ;[
+            ['useful', arabic ? 'مفيد' : 'Useful', split.useful],
+            ['heat', arabic ? 'حرارة' : 'Heat', this.energySplitGuess ? split.heat : 0]
+        ].forEach(([id, label, amount]) => {
+
+            const row =
+                document.createElement('div')
+
+            const name =
+                document.createElement('span')
+
+            name.textContent =
+                this.energySplitGuess || id === 'useful'
+                    ? `${label} ${amount.toFixed(0)}`
+                    : label
+
+            const bar =
+                document.createElement('span')
+
+            bar.className = `energy-split-bar is-${id}`
+            bar.style.width = `${input > 0 ? (amount / input) * 100 : 0}%`
+
+            row.append(name, bar)
+            this.energySplitBars.append(row)
+        })
+
+        this.energySplitChoices.replaceChildren()
+
+        ;[
+            ['heat', arabic ? 'يتحول إلى حرارة' : 'It becomes heat'],
+            ['stored', arabic ? 'يُختزن كله' : 'It is all stored'],
+            ['vanishes', arabic ? 'يختفي' : 'It vanishes']
+        ].forEach(([id, label]) => {
+
+            const button =
+                document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.energySplitChoices.append(button)
+        })
+
+        this.energySplitResult.textContent =
+            !this.energySplitGuess
+                ? (arabic
+                    ? 'شريط الحرارة يظهر بعد التوقع. المرجع: OpenStax College Physics 2e، القسم 7.6.'
+                    : 'The heat bar appears after the prediction. Reference: OpenStax College Physics 2e, §7.6.')
+                : (arabic
+                    ? `${gradeMissingEnergy(this.energySplitGuess) ? 'صحيح.' : 'الطاقة لا تختفي في هذا النموذج.'} المفيد ${split.useful.toFixed(0)} والحرارة ${split.heat.toFixed(0)}، ومجموعهما يساوي الدخل ${input.toFixed(0)}.`
+                    : `${gradeMissingEnergy(this.energySplitGuess) ? 'Right.' : 'Energy does not vanish in this accounting.'} Useful ${split.useful.toFixed(0)} and heat ${split.heat.toFixed(0)} add back to the input ${input.toFixed(0)}.`)
+    }
+
+
+    /* =========================================================
        LANGUAGE
        ========================================================= */
 
@@ -1906,6 +2045,8 @@ export default class EnergyWorldUI {
                     'Exit Experiment'
                 )
         }
+
+        this.renderEnergySplit()
 
 
         /* =====================================================
