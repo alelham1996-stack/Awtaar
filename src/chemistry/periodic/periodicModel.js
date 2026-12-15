@@ -129,6 +129,27 @@ export function addNeutron(
 }
 
 
+export function neutronDelta(atom) {
+
+    const before = describeAtom(atom)
+    const after = describeAtom(addNeutron(atom))
+
+    return {
+        identityStayed: before.element.z === after.element.z,
+        symbol: before.element.symbol,
+        massBefore: before.massNumber,
+        massAfter: after.massNumber,
+        chargeStayed: before.charge === after.charge
+    }
+}
+
+
+export function gradeNeutronDelta(choice) {
+
+    return choice === 'mass-only'
+}
+
+
 export function addElectron(
     atom
 ) {

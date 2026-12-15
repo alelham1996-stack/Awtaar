@@ -1418,8 +1418,29 @@
     .awtaar-atomic-control,
     .awtaar-atomic-legend-item,
     .awtaar-atomic-info,
-    .awtaar-atomic-hint {
+    .awtaar-atomic-hint,
+    .awtaar-atomic-neutron,
+    .awtaar-atomic-neutron button {
 
         transition: none;
+        animation: none;
     }
+}
+
+.awtaar-atomic-neutron {
+    display: grid;
+    gap: 8px;
+    margin: 12px;
+    line-height: 1.6;
+}
+
+.awtaar-atomic-neutron div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.awtaar-atomic-neutron button,
+.awtaar-atomic-neutron p {
+    font: inherit;
 }

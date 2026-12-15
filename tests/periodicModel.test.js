@@ -22,7 +22,9 @@ import {
     gradeElementChoice,
     gradeIsotopeReason,
     gradeIsotopeRelation,
+    gradeNeutronDelta,
     massNumber,
+    neutronDelta,
     neighborZ,
     periodAndGroupHold
 } from '../src/chemistry/periodic/periodicModel.js'
@@ -260,3 +262,16 @@ test(
         )
     }
 )
+
+
+test('adding a neutron to carbon-12 changes the mass number only', () => {
+    const delta = neutronDelta(CARBON_12)
+
+    assert.equal(delta.identityStayed, true)
+    assert.equal(delta.symbol, 'C')
+    assert.equal(delta.massBefore, 12)
+    assert.equal(delta.massAfter, 13)
+    assert.equal(delta.chargeStayed, true)
+    assert.equal(gradeNeutronDelta('mass-only'), true)
+    assert.equal(gradeNeutronDelta('new-element'), false)
+})
