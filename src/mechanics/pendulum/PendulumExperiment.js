@@ -830,10 +830,33 @@ export default class PendulumExperiment {
 
     learnerPeriod() {
 
-        return periodSeconds(
+        return this.clockPeriod(
             this.learner.lengthMeters,
-            this.gravityOf(this.learner.world)
+            this.gravityOf(this.learner.world),
+            this.clock
         )
+    }
+
+
+    /*
+     * The number on screen is the period read from the
+     * simulation clock, which stays equal to T at every
+     * playback speed. See advancePendulum().periodFromClock.
+     */
+    clockPeriod(
+        lengthMeters,
+        gravity,
+        clock
+    ) {
+
+        return advancePendulum({
+            lengthMeters,
+            gravity,
+            simTime: clock.simTime,
+            phase: clock.phase,
+            wallDelta: 0,
+            playbackSpeed: this.playbackSpeed
+        }).periodFromClock
     }
 
 
@@ -855,7 +878,11 @@ export default class PendulumExperiment {
             `${this.learner.massKg} ${kg}`
 
         const referencePeriod =
-            periodSeconds(1, EARTH_GRAVITY)
+            this.clockPeriod(
+                1,
+                EARTH_GRAVITY,
+                this.referenceClock
+            )
 
         const learnerPeriod =
             this.learnerPeriod()
