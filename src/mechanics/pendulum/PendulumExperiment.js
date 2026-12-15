@@ -324,6 +324,15 @@ export default class PendulumExperiment {
         this.canvas.className =
             'awtaar-pendulum-canvas'
 
+        /*
+         * The measurement table is the text alternative.
+         * The drawing repeats those numbers.
+         */
+        this.canvas.setAttribute(
+            'aria-hidden',
+            'true'
+        )
+
         this.canvas.width = 880
         this.canvas.height = 360
 
