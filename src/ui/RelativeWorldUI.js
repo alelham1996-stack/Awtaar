@@ -20,6 +20,8 @@ import {
     gradeTravelerClock
 } from '../relativity/timeDilationModel.js'
 
+import { gradeSheetMeaning } from '../relativity/spacetimeModel.js'
+
 
 /* =========================================================
    AWTAAR — RELATIVE WORLD UI
@@ -1221,6 +1223,8 @@ export default class RelativeWorldUI {
             this.spacetimeInfo
         )
 
+        this.appendSheetMeaning()
+
         this.spacetimeUI.appendChild(
             this.spacetimeControls
         )
@@ -1615,6 +1619,85 @@ export default class RelativeWorldUI {
     /* =========================================================
        UPDATE TIME DILATION DATA
        ========================================================= */
+
+    appendSheetMeaning() {
+
+        this.sheetGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'spacetime-sheet'
+        panel.style.pointerEvents = 'auto'
+
+        this.sheetAsk = document.createElement('p')
+        this.sheetChoices = document.createElement('div')
+        this.sheetResult = document.createElement('p')
+
+        panel.append(this.sheetAsk, this.sheetChoices, this.sheetResult)
+
+        this.sheetChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.sheetGuess = choice
+            this.renderSheetMeaning()
+        })
+
+        this.spacetimeInfo.append(panel)
+    }
+
+
+    renderSheetMeaning() {
+
+        if (!this.sheetAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+
+        this.sheetAsk.textContent =
+            arabic
+                ? 'السطح المنحني رسم لشريحة من المكان حول الكتلة. ماذا يخفي هذا الرسم؟'
+                : 'The curved surface is a drawing of a slice of space around the mass. What does this drawing hide?'
+
+        this.sheetChoices.replaceChildren()
+
+        ;[
+            ['hidden-dimensions', arabic ? 'الزمن وبعدًا مكانيًا واحدًا' : 'Time and one spatial dimension'],
+            ['literal-space', arabic ? 'لا شيء؛ السطح هو الفضاء نفسه' : 'Nothing; the sheet is space itself'],
+            ['mass', arabic ? 'الكتلة' : 'The mass']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.sheetChoices.append(button)
+        })
+
+        if (!this.sheetGuess) {
+
+            this.sheetResult.textContent =
+                arabic
+                    ? 'معنى الانحناء يظهر بعد هذا السؤال. المرجع: OpenStax Astronomy 2e، القسم 24.1.'
+                    : 'What the curvature stands for appears after this question. Reference: OpenStax Astronomy 2e, §24.1.'
+
+            return
+        }
+
+        const correct = gradeSheetMeaning(this.sheetGuess)
+
+        this.sheetResult.textContent =
+            arabic
+                ? `${correct ? 'صحيح.' : 'الرسم يختصر الأبعاد.'} السطح يمثل شريحة مكانية، والانخفاض اتجاه في الرسم لا اتجاه في الفضاء. الكتلة تغيّر هندسة المسارات، وهذا ما يمثله الانحناء.`
+                : `${correct ? 'Right.' : 'The drawing leaves dimensions out.'} The surface stands for a spatial slice, and the dip is a direction in the drawing rather than a direction in space. Mass changes the geometry of paths, and that is what the curvature represents.`
+    }
+
 
     appendClockFrames() {
 
@@ -2545,6 +2628,8 @@ export default class RelativeWorldUI {
                 )
 
         }
+
+        this.renderSheetMeaning()
 
 
         if (this.massControlLabel) {
