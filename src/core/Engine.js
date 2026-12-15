@@ -156,8 +156,8 @@ export default class Engine {
         // CLOCK
         // =====================================================
 
-        this.clock =
-            new THREE.Clock()
+        this.frame = time => this.render(time)
+        this.previousTime = null
 
 
         // =====================================================
@@ -412,7 +412,7 @@ export default class Engine {
         // RENDER
         // =====================================================
 
-        this.render()
+        this.frameId = requestAnimationFrame(this.frame)
 
 
         console.log(
@@ -931,19 +931,17 @@ export default class Engine {
             })
 
 
-        this.renderer.setSize(
-            window.innerWidth,
-            window.innerHeight
-        )
-
-
-        this.renderer.setPixelRatio(
-            Math.min(
-                window.devicePixelRatio,
-                2
-            )
-        )
-
+        this.resizeViewport = () => {
+            const width = Math.max(1, window.innerWidth)
+            const height = Math.max(1, window.innerHeight)
+            this.camera.aspect = width / height
+            this.camera.updateProjectionMatrix()
+            const ratio = Math.min(window.devicePixelRatio || 1, 2)
+            if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio)
+            this.renderer.setSize(width, height)
+        }
+        this.resizeViewport()
+        window.addEventListener('resize', this.resizeViewport)
 
         document.body.appendChild(
             this.renderer.domElement
@@ -995,19 +993,11 @@ export default class Engine {
     // RENDER LOOP
     // =========================================================
 
-    render() {
-
-        requestAnimationFrame(
-            () => this.render()
-        )
-
-
-        const delta =
-            Math.min(
-                this.clock.getDelta(),
-                0.05
-            )
-
+    render(time) {
+        if (this.destroyed) return
+        this.frameId = requestAnimationFrame(this.frame)
+        const delta = Math.min((time - (this.previousTime ?? time)) / 1000, 0.05)
+        this.previousTime = time
 
         // -----------------------------------------------------
         // CAMERA
@@ -1017,7 +1007,7 @@ export default class Engine {
             this.cameraSystem
         ) {
 
-            this.cameraSystem.update()
+            this.cameraSystem.update(delta)
 
         }
 
@@ -1071,6 +1061,11 @@ export default class Engine {
     // =========================================================
 
     destroy() {
+        if (this.destroyed) return
+        this.destroyed = true
+        cancelAnimationFrame(this.frameId)
+        window.removeEventListener('resize', this.resizeViewport)
+        this.intro?.destroy()
 
         /*
          * إزالة أحداث المصادقة
@@ -1181,6 +1176,7 @@ export default class Engine {
             this.renderer.domElement
         ) {
 
+            this.renderer.dispose()
             this.renderer.domElement.remove()
 
         }

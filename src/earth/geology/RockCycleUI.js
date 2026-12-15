@@ -491,7 +491,7 @@ export default class RockCycleUI {
         if (!stage) return;
 
 
-        let stageName = '';
+        let stageName;
 
         let stageDescription = '';
 
@@ -930,7 +930,7 @@ export default class RockCycleUI {
        UPDATE
        ===================================================== */
 
-    update(delta) {
+    update() {
 
         if (
             !this.container ||

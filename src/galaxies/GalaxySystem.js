@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 
-import Galaxy from './Galaxy.js'
 
 
 export default class GalaxySystem {

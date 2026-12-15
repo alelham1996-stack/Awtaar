@@ -1543,7 +1543,7 @@ export default class RelativeWorldUI {
        CREATE SPACETIME CONTROL
        ========================================================= */
 
-    createSpacetimeControl(key) {
+    createSpacetimeControl() {
 
         const row =
             document.createElement('div')

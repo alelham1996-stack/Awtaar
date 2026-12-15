@@ -49,7 +49,7 @@ function getInitialLanguage() {
 
         if (
             savedLanguage &&
-            translations[savedLanguage]
+            Object.hasOwn(translations, savedLanguage)
         ) {
 
             return savedLanguage
@@ -226,7 +226,7 @@ function getNestedValue(
         if (
             value &&
             typeof value === 'object' &&
-            key in value
+            Object.hasOwn(value, key)
         ) {
 
             value =
@@ -262,7 +262,7 @@ export function setLanguage(
      */
 
     if (
-        !translations[language]
+        !Object.hasOwn(translations, language)
     ) {
 
         return false
@@ -274,8 +274,10 @@ export function setLanguage(
      * تحديث اللغة الحالية
      */
 
-    currentLanguage =
-        language
+    currentLanguage = language
+    document.documentElement.lang = language
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
+    document.body.dir = document.documentElement.dir
 
 
     /*

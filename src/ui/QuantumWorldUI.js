@@ -1,3 +1,4 @@
+import { getLanguage } from '../locales/i18n.js'
 import './quantum-world.css'
 
 import QuantumExperiment from '../quantum/QuantumExperiment.js'
@@ -999,15 +1000,7 @@ export default class QuantumWorldUI {
 
     getCurrentLanguage() {
 
-        const savedLanguage =
-            localStorage.getItem(
-                'awtaar-language'
-            )
-
-
-        return savedLanguage === 'en'
-            ? 'en'
-            : 'ar'
+        return getLanguage()
 
     }
 

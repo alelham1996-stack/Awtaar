@@ -1732,7 +1732,7 @@ export default class StarFateExperiment {
      * =====================================================
      */
 
-    updateMainSequenceVisual(time) {
+    updateMainSequenceVisual() {
 
         if (!this.starCore) return;
 
@@ -1912,7 +1912,7 @@ export default class StarFateExperiment {
      * =====================================================
      */
 
-    updateWhiteDwarfVisual(time) {
+    updateWhiteDwarfVisual() {
 
         if (!this.starCore) return;
 
@@ -2211,7 +2211,7 @@ export default class StarFateExperiment {
      * =====================================================
      */
 
-    updateCompactRemnantVisual(time) {
+    updateCompactRemnantVisual() {
 
         if (!this.starCore) return;
 

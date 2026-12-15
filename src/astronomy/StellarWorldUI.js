@@ -37,9 +37,6 @@ export default class StellarWorldUI {
         this.animationFrame =
             null;
 
-        this.lastTime =
-            0;
-
         this.createUI();
         this.updateLanguage();
     }
@@ -820,23 +817,12 @@ export default class StellarWorldUI {
         if (this.animationFrame) return;
 
 
-        this.lastTime =
-            performance.now();
-
 
         const animate =
             time => {
 
                 if (!this.container) return;
 
-
-                const delta =
-                    (time - this.lastTime) /
-                    1000;
-
-
-                this.lastTime =
-                    time;
 
 
                 if (
@@ -927,7 +913,7 @@ export default class StellarWorldUI {
      * =====================================================
      */
 
-    update(delta = 0) {
+    update() {
 
         /*
          * Reserved for future stellar experiments.

@@ -2604,9 +2604,7 @@ export default class EnergyConversionExperiment {
        BATTERY ANIMATION
        ========================================================= */
 
-    updateBattery(
-        delta
-    ) {
+    updateBattery() {
 
         if (
             !this.batteryCore

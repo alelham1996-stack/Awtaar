@@ -26,7 +26,7 @@ export default class CameraSystem {
 
         // مدة الحركة
 
-        this.duration = 1
+        this.duration = 400 / 60 // Original 400-frame journey at 60 Hz
 
 
 
@@ -38,17 +38,17 @@ export default class CameraSystem {
 
 
 
-    update() {
+    update(delta = 1 / 60) {
 
 
         if(!this.finished) {
 
 
-            this.progress += 0.0025
+            this.progress += delta / this.duration
 
 
 
-            if(this.progress >= 1) {
+            if(this.progress >= 1 - 1e-12) {
 
 
                 this.progress = 1

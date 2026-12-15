@@ -648,7 +648,7 @@ export default class CosmicWorldUI {
        UPDATE
        ===================================================== */
 
-    update(delta) {
+    update() {
 
         /*
            Cosmic experiments manage their
