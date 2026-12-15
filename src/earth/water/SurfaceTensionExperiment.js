@@ -11,6 +11,11 @@ import {
     getLanguage
 } from '../../locales/i18n.js'
 
+import {
+    contactShape,
+    gradeContact
+} from './surfaceModel.js'
+
 
 export default class SurfaceTensionExperiment {
 
@@ -862,6 +867,8 @@ export default class SurfaceTensionExperiment {
         this.parent.appendChild(
             this.rootElement
         )
+
+        this.appendContactPrompt()
 
 
         /*
@@ -3115,6 +3122,86 @@ export default class SurfaceTensionExperiment {
 
 
         this.updateUI()
+        this.renderContactPrompt()
+    }
+
+
+    appendContactPrompt() {
+
+        this.contactGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'surface-contact'
+        panel.style.pointerEvents = 'auto'
+
+        this.contactAsk = document.createElement('p')
+        this.contactChoices = document.createElement('div')
+        this.contactResult = document.createElement('p')
+
+        panel.append(this.contactAsk, this.contactChoices, this.contactResult)
+
+        this.contactChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.contactGuess = choice
+            this.renderContactPrompt()
+        })
+
+        this.rootElement.append(panel)
+        this.renderContactPrompt()
+    }
+
+
+    renderContactPrompt() {
+
+        if (!this.contactAsk) {
+            return
+        }
+
+        const arabic = (this.language || getLanguage()) !== 'en'
+        const steel = contactShape('waxed-steel')
+        const glass = contactShape('clean-glass')
+
+        this.contactAsk.textContent = arabic
+            ? 'جسمان على الماء نفسه: فولاذ مُشمّع وزجاج نظيف. هل يغيّر وزن الجسم شكل التلامس؟'
+            : 'Two objects on the same water: waxed steel and clean glass. Does the object’s weight rewrite the contact shape?'
+
+        this.contactChoices.replaceChildren()
+
+        ;[
+            ['fixed-by-materials', arabic ? 'لا، الشكل ثابت بزوج المادة والماء' : 'No, the shape is fixed by the material and the water'],
+            ['weight-rewrites-it', arabic ? 'نعم، الأثقل يغيّر الشكل' : 'Yes, the heavier object changes the shape'],
+            ['same-shape', arabic ? 'الشكل واحد للجسمين' : 'Both objects make the same shape']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.contactChoices.append(button)
+        })
+
+        if (!this.contactGuess) {
+
+            this.contactResult.textContent = arabic
+                ? 'شكلا التلامس يظهران بعد الاختيار. المرجع: OpenStax College Physics 2e، القسم 11.8.'
+                : 'The two contact shapes appear after the choice. Reference: OpenStax College Physics 2e, §11.8.'
+
+            return
+        }
+
+        const correct = gradeContact(this.contactGuess)
+
+        this.contactResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'الوزن لا يعيد كتابة زاوية التلامس.'} الفولاذ المشمّع: الماء يتكوّر. الزجاج النظيف: الماء ينتشر. الشكل يخص الزوج، لا وزن الجسم.`
+            : `${correct ? 'Right.' : 'Weight does not rewrite the contact angle.'} Waxed steel: water ${steel}. Clean glass: water ${glass}. The shape belongs to the pair, not to the object’s weight.`
     }
 
 
