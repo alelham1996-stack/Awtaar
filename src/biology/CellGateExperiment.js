@@ -49,6 +49,11 @@ import {
     getLanguage
 } from '../locales/i18n.js'
 
+import {
+    crossesFreely,
+    gradeSelectivity
+} from './gateModel.js'
+
 
 export default class CellGateExperiment {
 
@@ -2141,6 +2146,7 @@ export default class CellGateExperiment {
             this.uiRoot
         )
 
+        this.appendSelectivity()
 
         this.injectStyles()
 
@@ -3828,6 +3834,85 @@ export default class CellGateExperiment {
        LANGUAGE
        ===================================================== */
 
+    appendSelectivity() {
+
+        this.selectivityGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'cell-selectivity'
+        panel.style.pointerEvents = 'auto'
+
+        this.selectivityAsk = document.createElement('p')
+        this.selectivityChoices = document.createElement('div')
+        this.selectivityResult = document.createElement('p')
+
+        panel.append(this.selectivityAsk, this.selectivityChoices, this.selectivityResult)
+
+        this.selectivityChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.selectivityGuess = choice
+            this.renderSelectivity()
+        })
+
+        this.uiRoot.append(panel)
+        this.renderSelectivity()
+    }
+
+
+    renderSelectivity() {
+
+        if (!this.selectivityAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+        const oxygen = crossesFreely('oxygen')
+        const sodium = crossesFreely('sodium')
+
+        this.selectivityAsk.textContent = arabic
+            ? 'قارن الأكسجين وأيون الصوديوم. أيهما يعبر طبقة الدهون بلا بروتين؟'
+            : 'Compare oxygen and a sodium ion. Which crosses the lipid bilayer without a protein?'
+
+        this.selectivityChoices.replaceChildren()
+
+        ;[
+            ['oxygen-not-sodium', arabic ? 'الأكسجين يعبر، والصوديوم يحتاج بروتينًا' : 'Oxygen crosses; sodium needs a protein'],
+            ['both-free', arabic ? 'كلاهما يعبر بحرية' : 'Both cross freely'],
+            ['door', arabic ? 'الرسم باب حقيقي يفتح ويغلق' : 'The drawing is a real door']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.selectivityChoices.append(button)
+        })
+
+        if (!this.selectivityGuess) {
+
+            this.selectivityResult.textContent = arabic
+                ? 'النتيجة تظهر بعد المقارنة. البوابة رمز لا باب. المرجع: OpenStax Biology 2e، القسم 5.2.'
+                : 'The result appears after the comparison. The gate is a symbol, not a door. Reference: OpenStax Biology 2e, §5.2.'
+
+            return
+        }
+
+        const correct = gradeSelectivity(this.selectivityGuess) && oxygen && !sodium
+
+        this.selectivityResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'الأيون لا يعبر الطبقة وحدها.'} الأكسجين صغير وغير قطبي فيعبر. أيون الصوديوم مشحون فيحتاج بروتينًا. الرسم رمز لهذه الانتقائية، لا بابًا حقيقيًا.`
+            : `${correct ? 'Right.' : 'The ion does not cross the bilayer alone.'} Oxygen is small and nonpolar, so it crosses. A sodium ion is charged, so it needs a protein. The drawing is a symbol of that selectivity, not a real door.`
+    }
+
+
     updateLanguage() {
 
         if (
@@ -3849,6 +3934,8 @@ export default class CellGateExperiment {
             isArabic
                 ? 'rtl'
                 : 'ltr'
+
+        this.renderSelectivity()
 
 
         const root =
