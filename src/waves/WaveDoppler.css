@@ -1464,3 +1464,29 @@
             1fr;
     }
 }
+
+.wave-doppler-observers {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.wave-doppler-observers div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.wave-doppler-observers button,
+.wave-doppler-observers p {
+    font: inherit;
+    line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wave-doppler-observers,
+    .wave-doppler-observers button {
+        transition: none;
+        animation: none;
+    }
+}

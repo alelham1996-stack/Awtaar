@@ -614,6 +614,15 @@ export default {
 
             locked:
                 'Coming Soon'
+        },
+
+        pendulum: {
+
+            title:
+                'A pendulum in different worlds',
+
+            description:
+                'Change length, gravity, or mass, and measure the period.'
         }
     },
 
@@ -920,6 +929,12 @@ export default {
          * ECOLOGY WORLD
          * =================================================
          */
+
+        mangrove:
+            'Mangrove food web',
+
+        mangroveDescription:
+            'Change grey-mangrove abundance in a simplified model and follow the indirect effect across two links.',
 
         ecology:
             'Ecology World',
@@ -1687,7 +1702,7 @@ export default {
                     'States of Water',
 
                 description:
-                    'Explore how water transitions between its solid, liquid, and gaseous states.'
+                    'Heat pure ice at constant pressure, follow the temperature curve, and explain the pause while it melts.'
             },
 
             oceanCurrents: {
@@ -2399,7 +2414,7 @@ export default {
                     'Periodic Table',
 
                 description:
-                    'Explore the chemical elements and their relationships within the periodic table.'
+                    'Identify an unknown element from the first 18, and separate identity from mass and charge.'
             },
 
             chemicalReactions: {

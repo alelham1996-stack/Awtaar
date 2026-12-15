@@ -1748,3 +1748,38 @@
 .energy-experiment-status .energy-status-text {
     color: rgba(255, 255, 255, 0.72);
 }
+
+.energy-split {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    color: #f4f7fb;
+    font: inherit;
+    line-height: 1.6;
+}
+
+.energy-split-bar {
+    display: block;
+    height: 10px;
+    border-radius: 999px;
+    background: #7fd0ff;
+}
+
+.energy-split-bar.is-heat {
+    background: #ffb15e;
+}
+
+.energy-split div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .energy-split,
+    .energy-split-bar,
+    .energy-split button {
+        transition: none;
+        animation: none;
+    }
+}

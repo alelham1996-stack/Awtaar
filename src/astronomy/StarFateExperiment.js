@@ -8,6 +8,11 @@ import './StarFate.css';
 
 import { t, getLanguage } from '../locales/i18n.js';
 
+import {
+    fateFor,
+    gradeMassContrast
+} from './starFateModel.js';
+
 
 export default class StarFateExperiment {
 
@@ -699,6 +704,8 @@ export default class StarFateExperiment {
         document.body.appendChild(
             this.container
         );
+
+        this.appendMassContrast();
     }
 
 
@@ -2624,6 +2631,86 @@ export default class StarFateExperiment {
 
 
         this.updateStageUI();
+        this.renderMassContrast();
+    }
+
+
+    appendMassContrast() {
+
+        this.massGuess = null;
+
+        const panel = document.createElement('section');
+
+        panel.className = 'star-fate-contrast';
+        panel.style.pointerEvents = 'auto';
+
+        this.massAsk = document.createElement('p');
+        this.massChoices = document.createElement('div');
+        this.massResult = document.createElement('p');
+
+        panel.append(this.massAsk, this.massChoices, this.massResult);
+
+        this.massChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice;
+
+            if (!choice) {
+                return;
+            }
+
+            this.massGuess = choice;
+            this.renderMassContrast();
+        });
+
+        this.container.append(panel);
+        this.renderMassContrast();
+    }
+
+
+    renderMassContrast() {
+
+        if (!this.massAsk) {
+            return;
+        }
+
+        const arabic = getLanguage() !== 'en';
+        const sunIsWhiteDwarf = fateFor(1).remnant === 'white-dwarf';
+        const heavyCollapses = fateFor(20).path === 'core-collapse';
+
+        this.massAsk.textContent = arabic
+            ? 'نجمان: كتلة ابتدائية 1 M☉ وكتلة 20 M☉. هل يشاركان المصير نفسه في هذا النموذج؟'
+            : 'Two stars: initial masses 1 M☉ and 20 M☉. Do they share one fate in this model?';
+
+        this.massChoices.replaceChildren();
+
+        [
+            ['different-remnants', arabic ? 'لا، البقايا مختلفة' : 'No, the remnants differ'],
+            ['same-fate', arabic ? 'نعم، المصير واحد' : 'Yes, one fate'],
+            ['both-black-holes', arabic ? 'كلاهما ثقب أسود' : 'Both become black holes']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.dataset.choice = id;
+            button.textContent = label;
+            this.massChoices.append(button);
+        });
+
+        if (!this.massGuess) {
+
+            this.massResult.textContent = arabic
+                ? 'المسار والبقايا يظهران بعد الاختيار، مع حدّ النموذج. المرجع: OpenStax Astronomy 2e، القسم 22.5 والقسم 23.1.'
+                : 'The paths and remnants appear after the choice, with the model’s limit. Reference: OpenStax Astronomy 2e, §22.5 and §23.1.';
+
+            return;
+        }
+
+        const correct = gradeMassContrast(this.massGuess);
+
+        this.massResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'الحد التقريبي نحو 8 M☉ يفصل المسارين.'} ${sunIsWhiteDwarf ? 'النجم ذو 1 M☉ ينتهي قزمًا أبيض.' : ''} ${heavyCollapses ? 'النجم ذو 20 M☉ ينهار لبه، والبقايا نجم نيوتروني أو ثقب أسود حسب الكتلة المتبقية.' : ''} النموذج يتجاهل المعدنية وانتقال الكتلة في الأنظمة الثنائية.`
+            : `${correct ? 'Right.' : 'The approximate boundary near 8 M☉ separates the paths.'} ${sunIsWhiteDwarf ? 'The 1 M☉ star ends as a white dwarf.' : ''} ${heavyCollapses ? 'The 20 M☉ star’s core collapses, and the remnant is a neutron star or a black hole depending on the mass that remains.' : ''} The model ignores metallicity and mass transfer in binaries.`;
     }
 
 

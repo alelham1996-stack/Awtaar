@@ -1,0 +1,297 @@
+.awtaar-periodic {
+    position: fixed;
+    inset: 0;
+    z-index: 21000;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 28px 20px 56px;
+    color: #eef4ff;
+    font-family: Tajawal, sans-serif;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(65, 112, 220, 0.28), transparent 34%),
+        linear-gradient(180deg, #071630 0%, #040d20 100%);
+}
+
+.awtaar-periodic[hidden] {
+    display: none;
+}
+
+.awtaar-periodic-top,
+.awtaar-periodic-lead,
+.awtaar-periodic-steps,
+.awtaar-periodic-prompt,
+.awtaar-periodic-actions,
+.awtaar-periodic-layout,
+.awtaar-periodic-feedback,
+.awtaar-periodic-source,
+.awtaar-periodic > p {
+    max-width: 1080px;
+    margin-inline: auto;
+}
+
+.awtaar-periodic-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.awtaar-periodic-top p {
+    margin: 0;
+    color: #9ec0ff;
+}
+
+.awtaar-periodic h1 {
+    margin: 4px 0 0;
+    font-size: 1.8rem;
+}
+
+.awtaar-periodic-lead,
+.awtaar-periodic-prompt,
+.awtaar-periodic-source,
+.awtaar-periodic-detail p {
+    line-height: 1.7;
+}
+
+.awtaar-periodic-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.awtaar-periodic-steps li {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.awtaar-periodic-steps li[aria-current='step'] {
+    background: rgba(158, 192, 255, 0.22);
+}
+
+.awtaar-periodic-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px auto;
+}
+
+.awtaar-periodic button,
+.awtaar-periodic select {
+    font: inherit;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(158, 192, 255, 0.4);
+    border-radius: 999px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.awtaar-periodic button:focus-visible {
+    outline: 2px solid #d6e4ff;
+    outline-offset: 2px;
+}
+
+.awtaar-periodic-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+    gap: 18px;
+    margin-top: 12px;
+}
+
+.awtaar-periodic-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    direction: ltr;
+}
+
+.awtaar-periodic-row {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    direction: ltr;
+}
+
+.awtaar-periodic-cell {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-height: 72px;
+    border-radius: 12px;
+    padding: 8px 4px;
+}
+
+.awtaar-periodic-cell small {
+    opacity: 0.7;
+}
+
+.awtaar-periodic-symbol {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    unicode-bidi: isolate;
+}
+
+.awtaar-periodic-cell.is-selected {
+    box-shadow: inset 0 0 0 2px #fff;
+}
+
+.awtaar-periodic-cell.is-target {
+    outline: 1px dashed rgba(240, 212, 138, 0.9);
+    outline-offset: 2px;
+}
+
+.awtaar-periodic-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 8px auto 0;
+    padding: 0;
+    list-style: none;
+}
+
+.awtaar-periodic-legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.awtaar-periodic-legend li::before {
+    content: '';
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.awtaar-periodic-legend .is-nonmetal {
+    color: #8eb4e8;
+}
+
+.awtaar-periodic-legend .is-noble {
+    color: #b7b0e6;
+}
+
+.awtaar-periodic-legend .is-alkali {
+    color: #e0a0a0;
+}
+
+.awtaar-periodic-legend .is-alkaline {
+    color: #e0b98a;
+}
+
+.awtaar-periodic-legend .is-metalloid {
+    color: #8ed4c4;
+}
+
+.awtaar-periodic-legend .is-postTransition {
+    color: #9ec8de;
+}
+
+.awtaar-periodic-cell.is-nonmetal {
+    background: #1d4e89;
+}
+
+.awtaar-periodic-cell.is-noble {
+    background: #3d348b;
+}
+
+.awtaar-periodic-cell.is-alkali {
+    background: #8c3a3a;
+}
+
+.awtaar-periodic-cell.is-alkaline {
+    background: #8a5a2b;
+}
+
+.awtaar-periodic-cell.is-metalloid {
+    background: #1f6f5b;
+}
+
+.awtaar-periodic-cell.is-postTransition {
+    background: #245c78;
+}
+
+.awtaar-periodic-detail {
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(4, 12, 32, 0.55);
+    border: 1px solid rgba(158, 192, 255, 0.2);
+}
+
+.awtaar-periodic-schematic {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.awtaar-periodic-atom {
+    margin: 0;
+    min-width: 140px;
+}
+
+.awtaar-periodic-nucleus {
+    width: 84px;
+    height: 84px;
+    margin: 8px auto;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f0d48a;
+    color: #1b1408;
+    font-size: 0.85rem;
+    text-align: center;
+    direction: ltr;
+}
+
+.awtaar-periodic-shell {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.awtaar-periodic-shell span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #9ec0ff;
+}
+
+.awtaar-periodic-detail dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    margin: 12px 0;
+}
+
+.awtaar-periodic-detail dd {
+    margin: 0;
+}
+
+.awtaar-periodic-source {
+    color: rgba(238, 244, 255, 0.75);
+    font-size: 0.92rem;
+}
+
+@media (max-width: 800px) {
+    .awtaar-periodic-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .awtaar-periodic-cell {
+        min-height: 58px;
+        padding: 6px 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .awtaar-periodic,
+    .awtaar-periodic * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

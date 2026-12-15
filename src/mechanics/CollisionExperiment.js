@@ -4,7 +4,7 @@
 
 import * as THREE from 'three'
 import './Collision.css'
-import { elasticVelocities, timeToContact } from './collisionMath.js'
+import { timeToContact } from './collisionMath.js'
 
 const scenarios = {
     exchange: [2, 2, 2.4, -1.2],
@@ -12,6 +12,11 @@ const scenarios = {
     rebound: [0.5, 4, 3, -0.5]
 }
 import { t, getLanguage } from '../locales/i18n.js'
+import {
+    elasticVelocities,
+    gradeMomentumDirection,
+    totalMomentum
+} from './collisionModel.js'
 
 export default class CollisionExperiment {
 
@@ -100,6 +105,7 @@ export default class CollisionExperiment {
 
         this.momentumBefore = 0
         this.momentumAfter = 0
+        this.momentumGuess = null
 
         this.energyBefore = 0
         this.energyAfter = 0
@@ -723,6 +729,12 @@ export default class CollisionExperiment {
 
                         </div>
 
+                        <p data-role="momentum-ask"></p>
+
+                        <div data-role="momentum-choices"></div>
+
+                        <p data-role="momentum-result"></p>
+
                     </div>
 
                 </section>
@@ -1072,6 +1084,15 @@ export default class CollisionExperiment {
             energyValue:
                 q('energy-value'),
 
+            momentumAsk:
+                q('momentum-ask'),
+
+            momentumChoices:
+                q('momentum-choices'),
+
+            momentumResult:
+                q('momentum-result'),
+
             mass1ControlLabel:
                 q('mass1-control-label'),
 
@@ -1357,6 +1378,28 @@ export default class CollisionExperiment {
         }
 
 
+        if (this.dom.momentumChoices) {
+
+            this.dom.momentumChoices.addEventListener(
+                'click',
+                event => {
+
+                    const choice =
+                        event.target?.dataset?.choice
+
+                    if (!choice) {
+                        return
+                    }
+
+                    this.momentumGuess = choice
+                    this.calculateBeforeCollision()
+                    this.calculateAfterCollision()
+                    this.renderMomentumPrompt()
+                }
+            )
+        }
+
+
         if (this.dom.pause) {
 
             this.dom.pause.addEventListener(
@@ -1587,6 +1630,7 @@ export default class CollisionExperiment {
         }
 
         this.updatePauseButton()
+        this.renderMomentumPrompt()
     }
 
 
@@ -1702,10 +1746,12 @@ export default class CollisionExperiment {
     calculateBeforeCollision() {
 
         this.momentumBefore =
-            this.mass1 *
-                this.velocity1 +
-            this.mass2 *
+            totalMomentum(
+                this.mass1,
+                this.velocity1,
+                this.mass2,
                 this.velocity2
+            )
 
         this.energyBefore =
             0.5 *
@@ -1722,17 +1768,24 @@ export default class CollisionExperiment {
 
     calculateAfterCollision() {
 
-        const [v1, v2] = elasticVelocities(
-            this.mass1, this.mass2, this.velocity1, this.velocity2
-        )
-        this.velocity1After = v1
-        this.velocity2After = v2
+        const velocities =
+            elasticVelocities(
+                this.mass1,
+                this.velocity1,
+                this.mass2,
+                this.velocity2
+            )
+
+        this.velocity1After = velocities.velocity1
+        this.velocity2After = velocities.velocity2
 
         this.momentumAfter =
-            this.mass1 *
-                this.velocity1After +
-            this.mass2 *
+            totalMomentum(
+                this.mass1,
+                this.velocity1After,
+                this.mass2,
                 this.velocity2After
+            )
 
         this.energyAfter =
             0.5 *
@@ -1744,6 +1797,74 @@ export default class CollisionExperiment {
                 this.mass2 *
                 this.velocity2After *
                 this.velocity2After
+    }
+
+
+    renderMomentumPrompt() {
+
+        if (
+            !this.dom?.momentumAsk
+        ) {
+            return
+        }
+
+        const arabic =
+            getLanguage() !== 'en'
+
+        this.dom.momentumAsk.textContent =
+            arabic
+                ? 'قبل أن ترى الأرقام: إلى أين يشير مجموع الزخم على خط الحركة؟'
+                : 'Before the numbers: which way does the total momentum point on the line?'
+
+        const choices = [
+            ['positive', arabic ? 'الاتجاه الموجب' : 'Positive direction'],
+            ['negative', arabic ? 'الاتجاه السالب' : 'Negative direction'],
+            ['none', arabic ? 'المجموع صفر' : 'The sum is zero']
+        ]
+
+        this.dom.momentumChoices.replaceChildren()
+
+        choices.forEach(
+            ([id, label]) => {
+
+                const button =
+                    document.createElement('button')
+
+                button.type = 'button'
+                button.dataset.choice = id
+                button.textContent = label
+                this.dom.momentumChoices.append(button)
+            }
+        )
+
+        if (
+            !this.momentumGuess
+        ) {
+
+            this.dom.momentumResult.textContent =
+                arabic
+                    ? 'مجموع الزخم قبل التصادم وبعده يظهر بعد التوقع. المرجع: OpenStax College Physics 2e، القسم 8.3.'
+                    : 'The momentum sum before and after appears after your prediction. Reference: OpenStax College Physics 2e, §8.3.'
+
+            return
+        }
+
+        const correct =
+            gradeMomentumDirection(
+                this.momentumGuess,
+                this.momentumBefore
+            )
+
+        const before =
+            this.momentumBefore.toFixed(2)
+
+        const after =
+            this.momentumAfter.toFixed(2)
+
+        this.dom.momentumResult.textContent =
+            arabic
+                ? `${correct ? 'الاتجاه صحيح.' : 'انظر إلى إشارة المجموع.'} قبل التصادم ${before} كغ·م/ث، وبعده ${after} كغ·م/ث. في هذا التصادم المرن المجموع لا يتغير. المرجع: OpenStax College Physics 2e، القسم 8.3 والقسم 8.4.`
+                : `${correct ? 'The direction is right.' : 'Look at the sign of the sum.'} Before the collision ${before} kg·m/s, and after ${after} kg·m/s. In this elastic collision the sum does not change. Reference: OpenStax College Physics 2e, §8.3 and §8.4.`
     }
 
 
@@ -2395,6 +2516,9 @@ export default class CollisionExperiment {
 
         this.calculateBeforeCollision()
         this.momentumAfter = 0
+        this.momentumGuess = null
+
+        this.energyBefore = 0
         this.energyAfter = 0
 
         if (this.body1) {
@@ -2420,6 +2544,7 @@ export default class CollisionExperiment {
         this.updateObjectScale()
         this.updateArrows()
         this.updateUI()
+        this.renderMomentumPrompt()
 
         if (this.active) {
             this.render()

@@ -1681,3 +1681,37 @@
     }
 
 }
+
+.quantum-reading {
+    position: absolute;
+    z-index: 4;
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: 36rem;
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(8, 16, 32, 0.92);
+    color: #f4f7fb;
+}
+
+.quantum-reading div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.quantum-reading button,
+.quantum-reading p {
+    font: inherit;
+    line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quantum-reading,
+    .quantum-reading button {
+        transition: none;
+        animation: none;
+    }
+}

@@ -6,6 +6,8 @@ import {
     getLanguage
 } from '../../locales/i18n.js'
 
+import { gradeDropPath } from './waterCycleModel.js'
+
 
 export default class WaterCycleExperiment {
 
@@ -773,6 +775,7 @@ export default class WaterCycleExperiment {
             this.root
         )
 
+        this.appendDropPaths()
         this.updateUI()
     }
 
@@ -3784,6 +3787,84 @@ export default class WaterCycleExperiment {
         }
 
         this.updateUI()
+        this.renderDropPaths()
+    }
+
+
+    appendDropPaths() {
+
+        this.dropGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'water-drop-paths'
+        panel.style.pointerEvents = 'auto'
+
+        this.dropAsk = document.createElement('p')
+        this.dropChoices = document.createElement('div')
+        this.dropResult = document.createElement('p')
+
+        panel.append(this.dropAsk, this.dropChoices, this.dropResult)
+
+        this.dropChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.dropGuess = choice
+            this.renderDropPaths()
+        })
+
+        this.root.append(panel)
+        this.renderDropPaths()
+    }
+
+
+    renderDropPaths() {
+
+        if (!this.dropAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+
+        this.dropAsk.textContent = arabic
+            ? 'قطرة مطر أمامها طريقان. أي طريق يدخل المياه الجوفية؟'
+            : 'A raindrop has two paths. Which path enters groundwater?'
+
+        this.dropChoices.replaceChildren()
+
+        ;[
+            ['ground', arabic ? 'التربة ثم المياه الجوفية' : 'Soil, then groundwater'],
+            ['runoff', arabic ? 'السطح ثم النهر ثم المحيط' : 'Surface, river, then ocean'],
+            ['both', arabic ? 'الطريقان يدخلان المياه الجوفية' : 'Both paths enter groundwater']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.dropChoices.append(button)
+        })
+
+        if (!this.dropGuess) {
+
+            this.dropResult.textContent = arabic
+                ? 'المساران يظهران بعد الاختيار. المرجع: NASA Earth Observatory، دورة الماء.'
+                : 'Both paths appear after the choice. Reference: NASA Earth Observatory, The Water Cycle.'
+
+            return
+        }
+
+        const correct = gradeDropPath(this.dropGuess)
+
+        this.dropResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'الجريان السطحي لا يدخل الخزان الجوفي في هذا النموذج.'} طريق: مطر، سطح، نهر، محيط. طريق: مطر، تربة، مياه جوفية.`
+            : `${correct ? 'Right.' : 'Surface runoff does not enter groundwater in this model.'} One path: rain, surface, river, ocean. The other: rain, soil, groundwater.`
     }
 
 

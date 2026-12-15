@@ -1362,3 +1362,36 @@
             1 / -1;
     }
 }
+
+.surface-contact {
+    position: absolute;
+    z-index: 5;
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: 40rem;
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    line-height: 1.6;
+    background: rgba(8, 16, 32, 0.92);
+    color: #f4f7fb;
+}
+
+.surface-contact div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.surface-contact button,
+.surface-contact p {
+    font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .surface-contact,
+    .surface-contact button {
+        transition: none;
+        animation: none;
+    }
+}

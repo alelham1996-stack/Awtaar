@@ -1,0 +1,36 @@
+.moon-phases {
+    position: fixed;
+    inset: 0;
+    z-index: 2600;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 24px;
+    background: #071018;
+    color: #f4f7fb;
+    line-height: 1.7;
+}
+
+.moon-phases[hidden] {
+    display: none;
+}
+
+.moon-phases div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.moon-phases button,
+.moon-phases h2,
+.moon-phases p {
+    font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .moon-phases,
+    .moon-phases button {
+        transition: none;
+        animation: none;
+    }
+}

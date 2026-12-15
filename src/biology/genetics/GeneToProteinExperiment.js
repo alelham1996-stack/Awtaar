@@ -12,6 +12,8 @@ import {
     getLanguage
 } from '../../locales/i18n.js'
 
+import { gradeGeneOrder } from './geneModel.js'
+
 
 export default class GeneToProteinExperiment {
 
@@ -505,6 +507,8 @@ export default class GeneToProteinExperiment {
         document.body.appendChild(
             this.container
         )
+
+        this.appendGeneStages()
 
 
         this.container.style.zIndex =
@@ -2880,6 +2884,83 @@ export default class GeneToProteinExperiment {
        LANGUAGE
        ===================================================== */
 
+    appendGeneStages() {
+
+        this.geneGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'gene-stages'
+        panel.style.pointerEvents = 'auto'
+
+        this.geneAsk = document.createElement('p')
+        this.geneChoices = document.createElement('div')
+        this.geneResult = document.createElement('p')
+
+        panel.append(this.geneAsk, this.geneChoices, this.geneResult)
+
+        this.geneChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.geneGuess = choice
+            this.renderGeneStages()
+        })
+
+        this.container.append(panel)
+        this.renderGeneStages()
+    }
+
+
+    renderGeneStages() {
+
+        if (!this.geneAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+
+        this.geneAsk.textContent = arabic
+            ? 'رتّب المرحلتين وحدّد مكان كل واحدة في خلية حقيقية النواة.'
+            : 'Order the two stages and place each one in a eukaryotic cell.'
+
+        this.geneChoices.replaceChildren()
+
+        ;[
+            ['transcription-nucleus-then-ribosome', arabic ? 'نسخ في النواة، ثم ترجمة على ريبوسوم في السيتوبلازم' : 'Transcription in the nucleus, then translation at a cytoplasmic ribosome'],
+            ['translation-first', arabic ? 'ترجمة أولًا في النواة' : 'Translation first, inside the nucleus'],
+            ['both-cytoplasm', arabic ? 'المرحلتان في السيتوبلازم' : 'Both stages in the cytoplasm']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.geneChoices.append(button)
+        })
+
+        if (!this.geneGuess) {
+
+            this.geneResult.textContent = arabic
+                ? 'الترتيب والمكان يظهران بعد الاختيار. المرجع: OpenStax Biology 2e، القسم 15.3 والقسم 15.5.'
+                : 'The order and the places appear after the choice. Reference: OpenStax Biology 2e, §15.3 and §15.5.'
+
+            return
+        }
+
+        const correct = gradeGeneOrder(this.geneGuess)
+
+        this.geneResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'النسخ يسبق الترجمة في هذا المسار.'} النسخ في النواة يصنع الرنا المرسال. الترجمة لاحقًا على ريبوسوم في السيتوبلازم تصنع البروتين.`
+            : `${correct ? 'Right.' : 'Transcription comes before translation on this path.'} Transcription in the nucleus makes messenger RNA. Translation later, at a ribosome in the cytoplasm, makes the protein.`
+    }
+
+
     updateLanguage() {
 
         const language =
@@ -2899,6 +2980,8 @@ export default class GeneToProteinExperiment {
 
         this.container.lang =
             language
+
+        this.renderGeneStages()
 
 
         this.eyebrowElement.textContent =

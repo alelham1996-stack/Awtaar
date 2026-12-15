@@ -1,0 +1,148 @@
+.awtaar-pendulum {
+    position: fixed;
+    inset: 0;
+    z-index: 3200;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 28px 22px 48px;
+    color: #f4f0e8;
+    font-family: Tajawal, sans-serif;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(168, 140, 82, 0.16), transparent 36%),
+        linear-gradient(180deg, #14110e 0%, #0c0e14 100%);
+}
+
+.awtaar-pendulum[hidden] {
+    display: none;
+}
+
+.awtaar-pendulum-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    max-width: 980px;
+    margin: 0 auto 12px;
+}
+
+.awtaar-pendulum-eyebrow,
+.awtaar-pendulum-kicker,
+.awtaar-pendulum-note,
+.awtaar-pendulum-source,
+.awtaar-pendulum-lead {
+    margin: 0 auto 10px;
+    max-width: 980px;
+}
+
+.awtaar-pendulum-eyebrow {
+    letter-spacing: 0.08em;
+    color: #e7c98a;
+}
+
+.awtaar-pendulum h1,
+.awtaar-pendulum h2 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.awtaar-pendulum-question {
+    max-width: 980px;
+    margin: 0 auto 8px;
+    font-size: 1.25rem;
+    line-height: 1.6;
+}
+
+.awtaar-pendulum-stage,
+.awtaar-pendulum-controls,
+.awtaar-pendulum-presets,
+.awtaar-pendulum-choices,
+.awtaar-pendulum-table,
+.awtaar-pendulum-feedback,
+.awtaar-pendulum-equation {
+    max-width: 980px;
+    margin-inline: auto;
+}
+
+.awtaar-pendulum-canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(231, 201, 138, 0.25);
+}
+
+.awtaar-pendulum-controls,
+.awtaar-pendulum-presets,
+.awtaar-pendulum-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+    margin-bottom: 14px;
+}
+
+.awtaar-pendulum label {
+    display: grid;
+    gap: 6px;
+    min-width: 180px;
+    flex: 1;
+}
+
+.awtaar-pendulum button,
+.awtaar-pendulum select {
+    font: inherit;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(231, 201, 138, 0.35);
+    border-radius: 999px;
+    padding: 8px 14px;
+}
+
+.awtaar-pendulum button {
+    cursor: pointer;
+}
+
+.awtaar-pendulum button:focus-visible,
+.awtaar-pendulum select:focus-visible,
+.awtaar-pendulum input:focus-visible {
+    outline: 2px solid #e7c98a;
+    outline-offset: 2px;
+}
+
+.awtaar-pendulum-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+}
+
+.awtaar-pendulum-table th,
+.awtaar-pendulum-table td {
+    text-align: start;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.awtaar-pendulum-feedback,
+.awtaar-pendulum-equation {
+    line-height: 1.7;
+}
+
+.awtaar-pendulum-equation {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(231, 201, 138, 0.1);
+}
+
+.awtaar-pendulum-source {
+    color: rgba(244, 240, 232, 0.72);
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .awtaar-pendulum,
+    .awtaar-pendulum * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

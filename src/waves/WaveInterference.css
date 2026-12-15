@@ -1114,3 +1114,34 @@
     }
 
 }
+
+.awtaar-node-upgrade {
+    position: absolute;
+    z-index: 5;
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: 36rem;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(8, 16, 32, 0.92);
+    color: #f4f7fb;
+}
+
+.awtaar-node-upgrade div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.awtaar-node-upgrade button {
+    font: inherit;
+    line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .awtaar-node-upgrade,
+    .awtaar-node-upgrade button {
+        transition: none;
+        animation: none;
+    }
+}

@@ -10,6 +10,11 @@ import {
     getLanguage
 } from '../locales/i18n.js'
 
+import {
+    gradeHigherObserver,
+    oppositeObservers
+} from './dopplerModel.js'
+
 
 export default class WaveDopplerUI {
 
@@ -769,6 +774,50 @@ export default class WaveDopplerUI {
         this.elements.note =
             note
 
+        this.observerGuess = null
+        this.observerCase = oppositeObservers({
+            frequency: 400,
+            waveSpeed: 340,
+            sourceSpeed: 40
+        })
+
+        const observerPrompt =
+            document.createElement('section')
+
+        observerPrompt.className =
+            'wave-doppler-observers'
+
+        this.elements.observerAsk =
+            document.createElement('p')
+
+        this.elements.observerChoices =
+            document.createElement('div')
+
+        this.elements.observerResult =
+            document.createElement('p')
+
+        observerPrompt.append(
+            this.elements.observerAsk,
+            this.elements.observerChoices,
+            this.elements.observerResult
+        )
+
+        this.elements.observerChoices.addEventListener(
+            'click',
+            event => {
+
+                const choice =
+                    event.target?.dataset?.choice
+
+                if (!choice) {
+                    return
+                }
+
+                this.observerGuess = choice
+                this.renderObserverPrompt()
+            }
+        )
+
 
         /* =====================================================
            ASSEMBLE
@@ -788,6 +837,10 @@ export default class WaveDopplerUI {
 
         panel.appendChild(
             comparison
+        )
+
+        panel.appendChild(
+            observerPrompt
         )
 
         panel.appendChild(
@@ -2008,6 +2061,7 @@ export default class WaveDopplerUI {
 
 
         this.updateValues()
+        this.renderObserverPrompt()
 
 
         if (
@@ -2023,9 +2077,58 @@ export default class WaveDopplerUI {
     }
 
 
-    /* =========================================================
-       FORMAT
-       ========================================================= */
+    renderObserverPrompt() {
+
+        if (!this.elements?.observerAsk) {
+            return
+        }
+
+        const arabic =
+            getLanguage() !== 'en'
+
+        const pair =
+            this.observerCase
+
+        this.elements.observerAsk.textContent =
+            arabic
+                ? 'مصدر 400 هرتز يتحرك بسرعة 40 م/ث في هواء سرعته 340 م/ث. راصدان واقفان، واحد أمام المصدر وواحد خلفه. أيهما يسمع التردد الأعلى؟'
+                : 'A 400 Hz source moves at 40 m/s through air at 340 m/s. Two observers stand still, one ahead of the source and one behind it. Who hears the higher frequency?'
+
+        this.elements.observerChoices.replaceChildren()
+
+        ;[
+            ['ahead', arabic ? 'الراصد أمام المصدر' : 'The observer ahead'],
+            ['behind', arabic ? 'الراصد خلف المصدر' : 'The observer behind'],
+            ['same', arabic ? 'يسمعان التردد نفسه' : 'They hear the same frequency']
+        ].forEach(([id, label]) => {
+
+            const button =
+                document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.elements.observerChoices.append(button)
+        })
+
+        if (!this.observerGuess) {
+
+            this.elements.observerResult.textContent =
+                arabic
+                    ? 'التردان يظهران بعد التوقع. المرجع: OpenStax College Physics 2e، القسم 17.4.'
+                    : 'Both frequencies appear after the prediction. Reference: OpenStax College Physics 2e, §17.4.'
+
+            return
+        }
+
+        const correct =
+            gradeHigherObserver(this.observerGuess, pair)
+
+        this.elements.observerResult.textContent =
+            arabic
+                ? `${correct ? 'صحيح.' : 'الجبهات تتزاحم أمام المصدر.'} الأمام ${pair.ahead.toFixed(1)} هرتز، والخلف ${pair.behind.toFixed(1)} هرتز. المصدر يقترب من الراصد الأمامي ويبتعد عن الراصد الخلفي.`
+                : `${correct ? 'Right.' : 'The wavefronts bunch up ahead of the source.'} Ahead ${pair.ahead.toFixed(1)} Hz, and behind ${pair.behind.toFixed(1)} Hz. The source approaches the forward observer and recedes from the one behind.`
+    }
 
     formatNumber(
         value,

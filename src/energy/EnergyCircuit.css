@@ -1381,11 +1381,34 @@
 
     .awtaar-energy-circuit,
     .energy-circuit-action,
-    .energy-circuit-progress-dot {
+    .energy-circuit-progress-dot,
+    .energy-transfer,
+    .energy-transfer button {
 
         transition:
             none !important;
 
+        animation:
+            none !important;
+
     }
 
+}
+
+.energy-transfer {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.energy-transfer div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.energy-transfer button,
+.energy-transfer p {
+    font: inherit;
+    line-height: 1.6;
 }

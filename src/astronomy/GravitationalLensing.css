@@ -1273,10 +1273,38 @@
 
     .gravitational-lensing-exit,
     .gravitational-lensing-reset,
-    .gravitational-lensing-continue {
+    .gravitational-lensing-continue,
+    .lensing-alignment,
+    .lensing-alignment button {
 
         transition: none;
+        animation: none;
 
     }
 
+}
+
+.lensing-alignment {
+    position: absolute;
+    z-index: 5;
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: 36rem;
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    line-height: 1.6;
+    background: rgba(8, 16, 32, 0.92);
+    color: #f4f7fb;
+}
+
+.lensing-alignment div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.lensing-alignment button,
+.lensing-alignment p {
+    font: inherit;
 }
