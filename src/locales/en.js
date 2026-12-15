@@ -115,6 +115,8 @@ export default {
 
     common: {
 
+        comingSoon: 'Coming soon',
+
         back:
             'Back',
 
@@ -225,6 +227,8 @@ export default {
             'Back to Physics World',
 
         timeDilation: {
+
+            journey: 'In 10 observer years, the traveler experiences {years} years at constant speed.',
 
             title:
                 'Time Dilation',
@@ -2356,6 +2360,8 @@ export default {
      */
 
     chemistryWorld: {
+
+        locked: 'Coming soon',
 
         title:
             'Chemistry Galaxy',

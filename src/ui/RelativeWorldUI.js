@@ -669,6 +669,9 @@ export default class RelativeWorldUI {
         this.speedSlider =
             document.createElement('input')
 
+        this.speedLabel.id = 'time-relative-speed'
+        this.speedSlider.setAttribute('aria-labelledby', this.speedLabel.id)
+
         this.speedSlider.type =
             'range'
 
@@ -696,6 +699,27 @@ export default class RelativeWorldUI {
             this.speedSlider
         )
 
+
+        this.speedPresets = document.createElement('div')
+        this.speedPresets.className = 'time-presets'
+        this.speedPresets.setAttribute('role', 'group')
+        this.speedPresets.setAttribute('aria-labelledby', this.speedLabel.id)
+        for (const percent of [0, 60, 80, 99]) {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.value = String(percent)
+            button.dir = 'ltr'
+            button.textContent = percent + '% c'
+            button.addEventListener('click', () => {
+                this.speedSlider.value = button.value
+                this.speedSlider.dispatchEvent(new Event('input'))
+            })
+            this.speedPresets.append(button)
+        }
+
+        this.tripPreview = document.createElement('output')
+        this.tripPreview.className = 'time-trip-preview'
+        this.controls.append(this.speedPresets, this.tripPreview)
 
         /* =====================================================
            ACTIONS
@@ -870,37 +894,11 @@ export default class RelativeWorldUI {
                 event.stopPropagation()
 
 
-                const value =
-                    Number(
-                        this.speedSlider.value
-                    )
-
-
-                const velocity =
-                    value / 100
-
-
-                if (
-                    this.timeDilationExperiment.active
-                ) {
-
-                    this.timeDilationExperiment.reset()
-
-                    this.timeDilationExperiment.setVelocity(
-                        velocity
-                    )
-
-                    this.timeDilationExperiment.start()
-
-                }
-                else {
-
-                    this.timeDilationExperiment.setVelocity(
-                        velocity
-                    )
-
-                }
-
+                const experiment = this.timeDilationExperiment
+                // Reset elapsed time without changing the running/paused state.
+                if (experiment.active) experiment.reset()
+                experiment.setVelocity(this.speedSlider.valueAsNumber / 100)
+                this.updateTripPreview()
 
                 this.updateTimeDilationData()
 
@@ -1554,7 +1552,7 @@ export default class RelativeWorldUI {
        CREATE SPACETIME CONTROL
        ========================================================= */
 
-    createSpacetimeControl(key) {
+    createSpacetimeControl() {
 
         const row =
             document.createElement('div')
@@ -1783,6 +1781,18 @@ export default class RelativeWorldUI {
                 : `${correct ? 'Right.' : 'The traveler’s clock belongs to the traveler’s frame.'} Between the two events the traveler’s clock reads ${times.traveler.toFixed(2)} s and the lab clock reads ${times.lab.toFixed(2)} s. Compare them only after that link.`
     }
 
+
+
+    updateTripPreview() {
+        const percent = this.speedSlider.value
+        this.speedSlider.setAttribute('aria-valuetext', percent + '% c')
+        for (const button of this.speedPresets.children) {
+            button.setAttribute('aria-pressed', String(button.value === percent))
+        }
+
+        const years = this.timeDilationExperiment.travelerDuration(10).toFixed(2)
+        this.tripPreview.value = t('relativeWorld.timeDilation.journey').replace('{years}', years)
+    }
 
     updateTimeDilationData() {
 
@@ -2079,7 +2089,7 @@ export default class RelativeWorldUI {
 
 
         this.timeDilationExperiment.start()
-
+        this.updateTripPreview()
 
         /* =====================================================
            SHOW UI
@@ -2564,6 +2574,7 @@ export default class RelativeWorldUI {
 
 
         if (this.speedLabel) {
+            this.updateTripPreview()
 
             this.speedLabel.textContent =
                 t(

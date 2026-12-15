@@ -3446,9 +3446,6 @@ export default class NewtonLawsExperiment {
             return
 
 
-        const language =
-            getLanguage()
-
 
         /* -----------------------------------------------
            VALUES

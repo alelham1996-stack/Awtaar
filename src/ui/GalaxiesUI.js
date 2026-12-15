@@ -1,13 +1,16 @@
 import './galaxies.css'
 
-import PhysicsGalaxyUI from './PhysicsGalaxyUI.js'
-import BiologyWorldUI from '../biology/BiologyWorldUI.js'
-import AstronomyWorldUI from '../astronomy/AstronomyWorldUI.js'
-import EarthWorldUI from '../earth/EarthWorldUI.js'
-import ChemistryWorldUI from '../chemistry/ChemistryWorldUI.js'
-
 import { t, getLanguage } from '../locales/i18n.js'
 
+
+// Separate Vite entry points. A world is constructed once, on first use.
+const worlds = {
+    physics: ['physicsGalaxyUI', () => import('./PhysicsGalaxyUI.js')],
+    biology: ['biologyWorldUI', () => import('../biology/BiologyWorldUI.js')],
+    astronomy: ['astronomyWorldUI', () => import('../astronomy/AstronomyWorldUI.js')],
+    earth: ['earthWorldUI', () => import('../earth/EarthWorldUI.js')],
+    chemistry: ['chemistryWorldUI', () => import('../chemistry/ChemistryWorldUI.js')]
+}
 
 export default class GalaxiesUI {
 
@@ -28,35 +31,8 @@ export default class GalaxiesUI {
         // CHILD WORLDS
         // =========================================================
 
-        this.physicsGalaxyUI =
-            new PhysicsGalaxyUI(
-                this.scene,
-                this
-            )
-
-        this.biologyWorldUI =
-            new BiologyWorldUI(
-                this,
-                this.scene
-            )
-
-        this.astronomyWorldUI =
-            new AstronomyWorldUI(
-                this,
-                this.scene
-            )
-
-        this.earthWorldUI =
-            new EarthWorldUI(
-                this,
-                this.scene
-            )
-
-        this.chemistryWorldUI =
-            new ChemistryWorldUI(
-                this,
-                this.scene
-            )
+        this.navigationId = 0
+        for (const [field] of Object.values(worlds)) this[field] = null
 
         // =========================================================
         // CREATE UI
@@ -71,6 +47,7 @@ export default class GalaxiesUI {
     // =============================================================
 
     clearTransition() {
+        this.navigationId++
 
         if (this.transitionTimeout !== null) {
 
@@ -273,10 +250,7 @@ export default class GalaxiesUI {
                         return
                     }
 
-                    this.selectGalaxy(
-                        data.key,
-                        name.textContent
-                    )
+                    this.selectGalaxy(data.key)
                 }
             )
 
@@ -499,8 +473,10 @@ export default class GalaxiesUI {
         this.isTransitioning = false
 
 
-        this.container.style.display =
-            'flex'
+        this.container.removeAttribute('aria-busy')
+        this.subtitle.removeAttribute('role')
+        this.subtitle.textContent = t('galaxies.subtitle')
+        this.container.style.display = 'flex'
 
 
         requestAnimationFrame(() => {
@@ -568,502 +544,59 @@ export default class GalaxiesUI {
     // SELECT GALAXY
     // =============================================================
 
-    selectGalaxy(key, name) {
-
-        if (this.isTransitioning) {
-            return
-        }
-
-
-        switch (key) {
-
-            case 'physics':
-
-                this.openPhysicsGalaxy()
-                break
-
-
-            case 'biology':
-
-                this.openBiologyGalaxy()
-                break
-
-
-            case 'astronomy':
-
-                this.openAstronomyWorld()
-                break
-
-
-            case 'earth':
-
-                this.openEarthWorld()
-                break
-
-
-            case 'chemistry':
-
-                this.openChemistryWorld()
-                break
-
-
-            default:
-
-                console.warn(
-                    'Unknown galaxy:',
-                    key
-                )
-
-                break
-        }
-    }
-
-
-    // =============================================================
-    // OPEN PHYSICS
-    // =============================================================
-
-    openPhysicsGalaxy() {
-
-        if (
-            !this.physicsGalaxyUI ||
-            this.isTransitioning
-        ) {
-
-            return
-        }
-
+    async selectGalaxy(key) {
+        if (!this.container || this.isTransitioning || !Object.hasOwn(worlds, key)) return
 
         this.clearTransition()
-
+        const navigation = this.navigationId
+        const [field, load] = worlds[key]
         this.isTransitioning = true
+        this.container.setAttribute('aria-busy', 'true')
+        for (const button of Object.values(this.galaxyButtons)) button.disabled = true
+        this.backButton.disabled = true
 
+        try {
+            // Keep the menu visible until both JS and CSS are available.
+            if (!this[field]) {
+                const { default: World } = await load()
+                if (navigation !== this.navigationId) return
+                this[field] = key === 'physics'
+                    ? new World(this.scene, this)
+                    : new World(this, this.scene)
+            }
 
-        Object.values(
-            this.galaxyButtons
-        ).forEach(button => {
+            this.hideAllWorlds()
+            this.hide()
+            if (key === 'chemistry') this.explorationUI?.hide()
 
-            button.disabled = true
-        })
-
-
-        if (this.backButton) {
-            this.backButton.disabled = true
-        }
-
-
-        // ---------------------------------------------------------
-        // Hide all other worlds first
-        // ---------------------------------------------------------
-
-        this.hideAllWorlds()
-
-
-        this.hide()
-
-
-        this.transitionTimeout =
-            window.setTimeout(() => {
-
+            this.transitionTimeout = window.setTimeout(() => {
                 this.transitionTimeout = null
-
-
-                if (!this.physicsGalaxyUI) {
-
+                if (navigation !== this.navigationId) return
+                try {
+                    const world = this[field]
+                    world.setScene?.(this.scene)
+                    world.updateLanguage?.()
+                    world.show()
                     this.isTransitioning = false
-                    return
+                } catch (error) {
+                    this.recoverNavigation(key, error)
                 }
-
-
-                if (
-                    typeof this.physicsGalaxyUI.setScene ===
-                    'function'
-                ) {
-
-                    this.physicsGalaxyUI.setScene(
-                        this.scene
-                    )
-                }
-
-
-                if (
-                    typeof this.physicsGalaxyUI.updateLanguage ===
-                    'function'
-                ) {
-
-                    this.physicsGalaxyUI.updateLanguage()
-                }
-
-
-                this.physicsGalaxyUI.show()
-
-
-                this.isTransitioning = false
-
             }, 700)
+        } catch (error) {
+            if (navigation === this.navigationId) this.recoverNavigation(key, error)
+        } finally {
+            if (navigation === this.navigationId) this.container.removeAttribute('aria-busy')
+        }
     }
 
-
-    // =============================================================
-    // OPEN BIOLOGY
-    // =============================================================
-
-    openBiologyGalaxy() {
-
-        if (
-            !this.biologyWorldUI ||
-            this.isTransitioning
-        ) {
-
-            return
-        }
-
-
-        this.clearTransition()
-
-        this.isTransitioning = true
-
-
-        Object.values(
-            this.galaxyButtons
-        ).forEach(button => {
-
-            button.disabled = true
-        })
-
-
-        if (this.backButton) {
-            this.backButton.disabled = true
-        }
-
-
-        // ---------------------------------------------------------
-        // Hide all other worlds first
-        // ---------------------------------------------------------
-
-        this.hideAllWorlds()
-
-
-        this.hide()
-
-
-        this.transitionTimeout =
-            window.setTimeout(() => {
-
-                this.transitionTimeout = null
-
-
-                if (!this.biologyWorldUI) {
-
-                    this.isTransitioning = false
-                    return
-                }
-
-
-                if (
-                    typeof this.biologyWorldUI.setScene ===
-                    'function'
-                ) {
-
-                    this.biologyWorldUI.setScene(
-                        this.scene
-                    )
-                }
-
-
-                if (
-                    typeof this.biologyWorldUI.updateLanguage ===
-                    'function'
-                ) {
-
-                    this.biologyWorldUI.updateLanguage()
-                }
-
-
-                this.biologyWorldUI.show()
-
-
-                this.isTransitioning = false
-
-            }, 700)
+    recoverNavigation(key, error) {
+        console.error('Unable to open galaxy', key, error)
+        this.show()
+        this.subtitle.setAttribute('role', 'alert')
+        this.subtitle.textContent = getLanguage() === 'ar'
+            ? 'تعذّر فتح هذا العالم. تحقق من الاتصال وأعد المحاولة.'
+            : 'Could not open this world. Check your connection and try again.'
     }
-
-
-    // =============================================================
-    // OPEN ASTRONOMY
-    // =============================================================
-
-    openAstronomyWorld() {
-
-        if (
-            !this.astronomyWorldUI ||
-            this.isTransitioning
-        ) {
-
-            return
-        }
-
-
-        this.clearTransition()
-
-        this.isTransitioning = true
-
-
-        Object.values(
-            this.galaxyButtons
-        ).forEach(button => {
-
-            button.disabled = true
-        })
-
-
-        if (this.backButton) {
-            this.backButton.disabled = true
-        }
-
-
-        // ---------------------------------------------------------
-        // Hide all other worlds first
-        // ---------------------------------------------------------
-
-        this.hideAllWorlds()
-
-
-        this.hide()
-
-
-        this.transitionTimeout =
-            window.setTimeout(() => {
-
-                this.transitionTimeout = null
-
-
-                if (!this.astronomyWorldUI) {
-
-                    this.isTransitioning = false
-                    return
-                }
-
-
-                if (
-                    typeof this.astronomyWorldUI.setScene ===
-                    'function'
-                ) {
-
-                    this.astronomyWorldUI.setScene(
-                        this.scene
-                    )
-                }
-
-
-                if (
-                    typeof this.astronomyWorldUI.updateLanguage ===
-                    'function'
-                ) {
-
-                    this.astronomyWorldUI.updateLanguage()
-                }
-
-
-                this.astronomyWorldUI.show()
-
-
-                this.isTransitioning = false
-
-            }, 700)
-    }
-
-
-    // =============================================================
-    // OPEN EARTH
-    // =============================================================
-
-    openEarthWorld() {
-
-        if (
-            !this.earthWorldUI ||
-            this.isTransitioning
-        ) {
-
-            return
-        }
-
-
-        this.clearTransition()
-
-        this.isTransitioning = true
-
-
-        Object.values(
-            this.galaxyButtons
-        ).forEach(button => {
-
-            button.disabled = true
-        })
-
-
-        if (this.backButton) {
-            this.backButton.disabled = true
-        }
-
-
-        // ---------------------------------------------------------
-        // Hide all other worlds first
-        // ---------------------------------------------------------
-
-        this.hideAllWorlds()
-
-
-        this.hide()
-
-
-        this.transitionTimeout =
-            window.setTimeout(() => {
-
-                this.transitionTimeout = null
-
-
-                if (!this.earthWorldUI) {
-
-                    this.isTransitioning = false
-                    return
-                }
-
-
-                if (
-                    typeof this.earthWorldUI.setScene ===
-                    'function'
-                ) {
-
-                    this.earthWorldUI.setScene(
-                        this.scene
-                    )
-                }
-
-
-                if (
-                    typeof this.earthWorldUI.updateLanguage ===
-                    'function'
-                ) {
-
-                    this.earthWorldUI.updateLanguage()
-                }
-
-
-                this.earthWorldUI.show()
-
-
-                this.isTransitioning = false
-
-            }, 700)
-    }
-
-
-    // =============================================================
-    // OPEN CHEMISTRY
-    // =============================================================
-
-    openChemistryWorld() {
-
-        if (
-            !this.chemistryWorldUI ||
-            this.isTransitioning
-        ) {
-
-            return
-        }
-
-
-        this.clearTransition()
-
-        this.isTransitioning = true
-
-
-        Object.values(
-            this.galaxyButtons
-        ).forEach(button => {
-
-            button.disabled = true
-        })
-
-
-        if (this.backButton) {
-            this.backButton.disabled = true
-        }
-
-
-        // ---------------------------------------------------------
-        // Hide all other worlds first
-        // ---------------------------------------------------------
-
-        this.hideAllWorlds()
-
-
-        // ---------------------------------------------------------
-        // Hide Galaxies UI
-        // ---------------------------------------------------------
-
-        this.hide()
-
-
-        // ---------------------------------------------------------
-        // Hide Exploration UI
-        //
-        // This prevents the main Awtaar interface from remaining
-        // visible behind the Chemistry / Atomic experiment.
-        // ---------------------------------------------------------
-
-        if (
-            this.explorationUI &&
-            typeof this.explorationUI.hide ===
-            'function'
-        ) {
-
-            this.explorationUI.hide()
-        }
-
-
-        this.transitionTimeout =
-            window.setTimeout(() => {
-
-                this.transitionTimeout = null
-
-
-                if (!this.chemistryWorldUI) {
-
-                    this.isTransitioning = false
-                    return
-                }
-
-
-                if (
-                    typeof this.chemistryWorldUI.setScene ===
-                    'function'
-                ) {
-
-                    this.chemistryWorldUI.setScene(
-                        this.scene
-                    )
-                }
-
-
-                if (
-                    typeof this.chemistryWorldUI.updateLanguage ===
-                    'function'
-                ) {
-
-                    this.chemistryWorldUI.updateLanguage()
-                }
-
-
-                this.chemistryWorldUI.show()
-
-
-                this.isTransitioning = false
-
-            }, 700)
-    }
-
 
     // =============================================================
     // RETURN FROM PHYSICS

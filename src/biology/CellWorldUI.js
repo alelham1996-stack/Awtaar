@@ -797,16 +797,6 @@ export default class CellWorldUI {
             this.hint
         ) {
 
-            const leftLine =
-                this.hint.querySelector(
-                    '.cell-world-hint-line'
-                )
-
-
-            const lines =
-                this.hint.querySelectorAll(
-                    '.cell-world-hint-line'
-                )
 
 
             this.hint.innerHTML = ''

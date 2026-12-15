@@ -1143,3 +1143,45 @@
         animation: none;
     }
 }
+
+.time-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.time-presets button {
+    min-height: 40px;
+    padding: 0;
+    border: 1px solid #d6c59e66;
+    border-radius: 12px;
+    background: #17162299;
+    color: #f5ead0;
+    cursor: pointer;
+    font: 600 13px system-ui, sans-serif;
+}
+
+.time-presets button[aria-pressed="true"] {
+    color: #171622;
+    background: #e9d7b3;
+}
+
+.time-presets button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+.time-trip-preview {
+    display: block;
+    margin-top: 8px;
+    text-align: center;
+    line-height: 1.5;
+    font-size: 14px;
+    color: #f5ead0;
+}
+
+@media (max-height: 680px) {
+    #awtaar-time-dilation { overflow-y: auto; }
+    #awtaar-time-dilation > * { flex-shrink: 0; }
+}

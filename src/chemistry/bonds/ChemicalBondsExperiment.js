@@ -3273,9 +3273,6 @@ export default class ChemicalBondsExperiment {
 
     reset() {
 
-        this.activeBond =
-            this.activeBond
-
         this.isAnimatingTransition =
             false
 

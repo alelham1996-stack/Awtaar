@@ -139,9 +139,7 @@ export default class WaveDopplerUI {
             }
 
         }
-        catch (
-            error
-        ) {
+        catch {
             // Keep UI functional.
         }
 

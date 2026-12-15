@@ -339,7 +339,7 @@ export default class SurfaceTensionExperiment {
                 return value
             }
 
-        } catch (error) {
+        } catch {
             /*
              * fallback
              */
@@ -1294,7 +1294,7 @@ export default class SurfaceTensionExperiment {
 
 
         surfaceIndexes.forEach(
-            (x, index) => {
+            x => {
 
                 const origin =
                     new THREE.Vector3(

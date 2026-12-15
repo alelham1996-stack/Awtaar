@@ -899,8 +899,7 @@ export default class PlateTectonics {
         mesh,
         originalArray,
         side,
-        strength,
-        centerX
+        strength
     ) {
 
         if (
@@ -2072,7 +2071,7 @@ export default class PlateTectonics {
                 return value
             }
 
-        } catch (error) {
+        } catch {
             // fallback
         }
 
@@ -2961,7 +2960,7 @@ export default class PlateTectonics {
        PLATE ANIMATION
        ===================================================== */
 
-    animatePlates(delta) {
+    animatePlates() {
 
         const speed =
             0.45
@@ -4546,7 +4545,7 @@ export default class PlateTectonics {
        SET SCENE
        ===================================================== */
 
-    setScene(scene) {
+    setScene() {
 
         /*
          * متعمد:

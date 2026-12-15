@@ -2199,6 +2199,147 @@ export default class WavesWorldUI {
     }
 
 
+    /* =====================================================
+       NODE SHIFT
+       ===================================================== */
+
+    mountInterferenceUpgrade() {
+
+        const container =
+            this.interferenceContainer
+
+        if (
+            !container ||
+            container.querySelector(
+                '[data-role="node-upgrade"]'
+            )
+        ) {
+            return
+        }
+
+        const panel =
+            document.createElement('section')
+
+        panel.dataset.role = 'node-upgrade'
+        panel.className = 'awtaar-node-upgrade'
+
+        const ask =
+            document.createElement('p')
+
+        const choices =
+            document.createElement('div')
+
+        const result =
+            document.createElement('p')
+
+        panel.append(ask, choices, result)
+        container.append(panel)
+
+        const sample = {
+            wavelength: 500e-9,
+            screenDistance: 2,
+            separation: 0.001
+        }
+
+        const spacing =
+            fringeSpacing(
+                sample.wavelength,
+                sample.screenDistance,
+                sample.separation
+            )
+
+        const marked =
+            nodePosition({
+                ...sample,
+                phaseRadians: 0
+            })
+
+        let phase = 0
+        let guess = null
+
+        const render = () => {
+
+            const arabic =
+                getLanguage() !== 'en'
+
+            panel.dir = arabic ? 'rtl' : 'ltr'
+
+            const moved =
+                nodePosition({
+                    ...sample,
+                    phaseRadians: phase
+                })
+
+            ask.textContent =
+                arabic
+                    ? `العقدة المعلّمة تبدأ عند ${marked.toFixed(4)} م من مركز الشاشة. فرق الطور الآن ${phase === 0 ? 'صفر' : 'π'}. إلى أين تنتقل إذا أصبح فرق الطور π؟`
+                    : `The marked node starts ${marked.toFixed(4)} m from the screen center. The phase difference is ${phase === 0 ? 'zero' : 'π'}. Where does it move if the phase difference becomes π?`
+
+            choices.replaceChildren()
+
+            ;[
+                ['negative', arabic ? 'نحو المركز، بمقدار نصف المسافة بين الهدبين' : 'Toward the center, by half a fringe'],
+                ['positive', arabic ? 'أبعد عن المركز' : 'Farther from the center'],
+                ['stays', arabic ? 'تبقى في مكانها' : 'It stays put']
+            ].forEach(([id, label]) => {
+
+                const button =
+                    document.createElement('button')
+
+                button.type = 'button'
+                button.dataset.choice = id
+                button.textContent = label
+
+                button.addEventListener('click', () => {
+                    phase = Math.PI
+                    guess = id
+                    render()
+                })
+
+                choices.append(button)
+            })
+
+            if (!guess) {
+
+                result.textContent =
+                    arabic
+                        ? 'الموضع الجديد يظهر بعد التوقع. المصدران على بعد 1 مم، والشاشة على بعد 2 م، وطول الموجة 500 نانومتر. المرجع: OpenStax College Physics 2e، القسم 27.3.'
+                        : 'The new position appears after the prediction. The sources are 1 mm apart, the screen is 2 m away, and the wavelength is 500 nm. Reference: OpenStax College Physics 2e, §27.3.'
+
+                return
+            }
+
+            const correct =
+                gradeNodeMovement(guess, Math.PI)
+
+            result.textContent =
+                arabic
+                    ? `${correct ? 'صحيح.' : 'انظر إلى إشارة الإزاحة.'} بعد فرق طور π تصبح العقدة عند ${moved.toFixed(4)} م. الإزاحة تساوي نصف المسافة بين الهدبين (${spacing.toFixed(4)} م) نحو المركز، لأن فرق الطور يعادل نصف طول موجي في فرق المسار.`
+                    : `${correct ? 'Right.' : 'Look at the sign of the shift.'} After a phase of π the node is at ${moved.toFixed(4)} m. The shift equals half the fringe spacing (${spacing.toFixed(4)} m) toward the center, because the phase equals half a wavelength of path difference.`
+        }
+
+        const onLanguage = () => {
+
+            if (!panel.isConnected) {
+                window.removeEventListener(
+                    'awtaar-language-change',
+                    onLanguage
+                )
+                return
+            }
+
+            render()
+        }
+
+        window.addEventListener(
+            'awtaar-language-change',
+            onLanguage
+        )
+
+        render()
+    }
+
+
     /* =========================================================
        CLOSE CURRENT EXPERIMENT
        ========================================================= */
@@ -2271,145 +2412,6 @@ export default class WavesWorldUI {
         }
 
 
-        /* =====================================================
-           NODE SHIFT
-           ===================================================== */
-
-        mountInterferenceUpgrade() {
-
-            const container =
-                this.interferenceContainer
-
-            if (
-                !container ||
-                container.querySelector(
-                    '[data-role="node-upgrade"]'
-                )
-            ) {
-                return
-            }
-
-            const panel =
-                document.createElement('section')
-
-            panel.dataset.role = 'node-upgrade'
-            panel.className = 'awtaar-node-upgrade'
-
-            const ask =
-                document.createElement('p')
-
-            const choices =
-                document.createElement('div')
-
-            const result =
-                document.createElement('p')
-
-            panel.append(ask, choices, result)
-            container.append(panel)
-
-            const sample = {
-                wavelength: 500e-9,
-                screenDistance: 2,
-                separation: 0.001
-            }
-
-            const spacing =
-                fringeSpacing(
-                    sample.wavelength,
-                    sample.screenDistance,
-                    sample.separation
-                )
-
-            const marked =
-                nodePosition({
-                    ...sample,
-                    phaseRadians: 0
-                })
-
-            let phase = 0
-            let guess = null
-
-            const render = () => {
-
-                const arabic =
-                    getLanguage() !== 'en'
-
-                panel.dir = arabic ? 'rtl' : 'ltr'
-
-                const moved =
-                    nodePosition({
-                        ...sample,
-                        phaseRadians: phase
-                    })
-
-                ask.textContent =
-                    arabic
-                        ? `العقدة المعلّمة تبدأ عند ${marked.toFixed(4)} م من مركز الشاشة. فرق الطور الآن ${phase === 0 ? 'صفر' : 'π'}. إلى أين تنتقل إذا أصبح فرق الطور π؟`
-                        : `The marked node starts ${marked.toFixed(4)} m from the screen center. The phase difference is ${phase === 0 ? 'zero' : 'π'}. Where does it move if the phase difference becomes π?`
-
-                choices.replaceChildren()
-
-                ;[
-                    ['negative', arabic ? 'نحو المركز، بمقدار نصف المسافة بين الهدبين' : 'Toward the center, by half a fringe'],
-                    ['positive', arabic ? 'أبعد عن المركز' : 'Farther from the center'],
-                    ['stays', arabic ? 'تبقى في مكانها' : 'It stays put']
-                ].forEach(([id, label]) => {
-
-                    const button =
-                        document.createElement('button')
-
-                    button.type = 'button'
-                    button.dataset.choice = id
-                    button.textContent = label
-
-                    button.addEventListener('click', () => {
-                        phase = Math.PI
-                        guess = id
-                        render()
-                    })
-
-                    choices.append(button)
-                })
-
-                if (!guess) {
-
-                    result.textContent =
-                        arabic
-                            ? 'الموضع الجديد يظهر بعد التوقع. المصدران على بعد 1 مم، والشاشة على بعد 2 م، وطول الموجة 500 نانومتر. المرجع: OpenStax College Physics 2e، القسم 27.3.'
-                            : 'The new position appears after the prediction. The sources are 1 mm apart, the screen is 2 m away, and the wavelength is 500 nm. Reference: OpenStax College Physics 2e, §27.3.'
-
-                    return
-                }
-
-                const correct =
-                    gradeNodeMovement(guess, Math.PI)
-
-                result.textContent =
-                    arabic
-                        ? `${correct ? 'صحيح.' : 'انظر إلى إشارة الإزاحة.'} بعد فرق طور π تصبح العقدة عند ${moved.toFixed(4)} م. الإزاحة تساوي نصف المسافة بين الهدبين (${spacing.toFixed(4)} م) نحو المركز، لأن فرق الطور يعادل نصف طول موجي في فرق المسار.`
-                        : `${correct ? 'Right.' : 'Look at the sign of the shift.'} After a phase of π the node is at ${moved.toFixed(4)} m. The shift equals half the fringe spacing (${spacing.toFixed(4)} m) toward the center, because the phase equals half a wavelength of path difference.`
-            }
-
-            const onLanguage = () => {
-
-                if (!panel.isConnected) {
-                    window.removeEventListener(
-                        'awtaar-language-change',
-                        onLanguage
-                    )
-                    return
-                }
-
-                render()
-            }
-
-            window.addEventListener(
-                'awtaar-language-change',
-                onLanguage
-            )
-
-            render()
-        }
 
 
         /* =====================================================

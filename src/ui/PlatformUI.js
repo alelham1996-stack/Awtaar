@@ -55,6 +55,11 @@ export default class PlatformUI {
            ===================================================== */
 
         this.createUI()
+        this.onLanguageChange = () => {
+            this.updateLanguage()
+            this.explorationUI?.updateLanguage()
+        }
+        window.addEventListener('awtaar-language-change', this.onLanguageChange)
     }
 
 
@@ -1787,18 +1792,6 @@ export default class PlatformUI {
         setLanguage(
             newLanguage
         )
-
-        this.updateLanguage()
-
-
-        if (
-            this.explorationUI &&
-            typeof this.explorationUI.updateLanguage ===
-            'function'
-        ) {
-
-            this.explorationUI.updateLanguage()
-        }
     }
 
 
@@ -2045,6 +2038,7 @@ export default class PlatformUI {
        ========================================================= */
 
     destroy() {
+        window.removeEventListener('awtaar-language-change', this.onLanguageChange)
 
         if (
             this.handleDocumentClick

@@ -1141,3 +1141,21 @@
         transition: none;
     }
 }
+
+.collision-controls .collision-scenario {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px;
+    margin-bottom: 12px;
+    font: inherit;
+    font-size: 14px;
+    color: #f5ead0;
+    background: #121927;
+    border: 1px solid #d6c59e66;
+    border-radius: 12px;
+}
+
+.collision-controls :disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}

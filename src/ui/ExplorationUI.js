@@ -1155,4 +1155,10 @@ export default class ExplorationUI {
 
     }
 
+
+    destroy() {
+        this.galaxiesUI?.destroy()
+        this.galaxiesUI = null
+        this.container?.remove()
+    }
 }

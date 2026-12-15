@@ -36,6 +36,8 @@ exploration: {
     galaxies:
         'مجرات أوتار',
 
+    galaxiesDescription: 'استكشف عوالم أوتار العلمية، فلكل مجرة عالمها وقوانينها.',
+
     watar:
         'عالم وتر',
 
@@ -111,6 +113,8 @@ galaxies: {
  */
 
 common: {
+
+    comingSoon: 'قريباً',
 
     back:
         'العودة',
@@ -222,6 +226,8 @@ relativeWorld: {
         'العودة إلى عالم الفيزياء',
 
     timeDilation: {
+
+        journey: 'خلال 10 سنوات عند الراصد، يمرّ على المسافر {years} سنة بسرعة ثابتة.',
 
         title:
             'تمدد الزمن',
@@ -356,6 +362,14 @@ waveWorld: {
 waves: {
 
     doppler: {
+
+        back: 'العودة',
+        results: 'النتيجة المرصودة',
+        observedFrequency: 'التردد المرصود',
+        observedWavelength: 'الطول الموجي المرصود',
+        relativeChange: 'التغير النسبي',
+        adjust: 'ضبط المتغيرات',
+        running: 'التجربة قيد التشغيل',
 
         title:
             'تأثير دوبلر',
@@ -1405,6 +1419,8 @@ biology: {
  */
 
 chemistryWorld: {
+
+    locked: 'قريباً',
 
     title:
         'مجرة الكيمياء',

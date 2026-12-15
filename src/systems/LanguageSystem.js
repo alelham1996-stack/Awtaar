@@ -1,3 +1,4 @@
+import { getLanguage, setLanguage } from '../locales/i18n.js'
 import ar from '../locales/ar.js'
 
 import en from '../locales/en.js'
@@ -24,29 +25,6 @@ export default class LanguageSystem {
          * قراءة اللغة المحفوظة
          */
 
-        const savedLanguage =
-            localStorage.getItem(
-                'awtaar-language'
-            )
-
-
-        /*
-         * اللغة الافتراضية
-         */
-
-        this.currentLanguage =
-            savedLanguage &&
-            this.languages[savedLanguage]
-
-                ? savedLanguage
-
-                : 'ar'
-
-
-        /*
-         * تطبيق اللغة
-         */
-
         this.applyDirection()
 
 
@@ -60,6 +38,8 @@ export default class LanguageSystem {
     /*
      * الحصول على اللغة الحالية
      */
+
+    get currentLanguage() { return getLanguage() }
 
     getLanguage() {
 
@@ -148,7 +128,7 @@ export default class LanguageSystem {
          */
 
         if (
-            !this.languages[language]
+            !Object.hasOwn(this.languages, language)
         ) {
 
             console.warn(
@@ -179,20 +159,7 @@ export default class LanguageSystem {
 
          */
 
-        this.currentLanguage =
-            language
-
-
-        localStorage.setItem(
-            'awtaar-language',
-            language
-        )
-
-
-        /*
-         * تحديث الاتجاه
-
-         */
+        if (!setLanguage(language)) return
 
         this.applyDirection()
 
@@ -235,20 +202,9 @@ export default class LanguageSystem {
 
     applyDirection() {
 
-        const translations =
-            this.getTranslations()
-
-
-        document.documentElement.lang =
-            translations.language
-
-
-        document.documentElement.dir =
-            translations.direction
-
-
-        document.body.dir =
-            translations.direction
+        document.documentElement.lang = this.currentLanguage
+        document.documentElement.dir = this.currentLanguage === 'ar' ? 'rtl' : 'ltr'
+        document.body.dir = document.documentElement.dir
 
     }
 

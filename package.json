@@ -7,11 +7,19 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --import ./tests/register.mjs --test tests/*.test.js"
+    "lint": "eslint src tests vite.config.js --max-warnings=0",
+    "test": "node --import ./tests/register.mjs --test tests/*.test.*",
+    "test:browser": "node tests/browser.mjs",
+    "verify": "npm run lint && npm test && npm run build && npm run test:browser && npm run test:experiments",
+    "test:experiments": "node tests/experiments.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "jsdom": "^26.1.0",
-    "vite": "^8.2.0"
+    "playwright-core": "^1.66.0",
+    "vite": "^8.4.4"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

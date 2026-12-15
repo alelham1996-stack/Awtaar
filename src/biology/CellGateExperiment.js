@@ -410,9 +410,7 @@ export default class CellGateExperiment {
                 return value
             }
 
-        } catch (
-            error
-        ) {
+        } catch {
             /* Fallback below */
         }
 

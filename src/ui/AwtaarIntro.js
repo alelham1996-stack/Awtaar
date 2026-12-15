@@ -37,7 +37,7 @@ export default class AwtaarIntro {
         // ظهور المقدمة
         // =========================================
 
-        setTimeout(() => {
+        this.showTimer = setTimeout(() => {
 
             this.element.classList.add(
                 "show"
@@ -50,7 +50,7 @@ export default class AwtaarIntro {
         // بداية اختفاء المقدمة
         // =========================================
 
-        setTimeout(() => {
+        this.hideTimer = setTimeout(() => {
 
             this.element.classList.add(
                 "hide"
@@ -63,7 +63,7 @@ export default class AwtaarIntro {
         // انتهاء المقدمة
         // =========================================
 
-        setTimeout(() => {
+        this.readyTimer = setTimeout(() => {
 
             this.destroy()
 
@@ -88,6 +88,9 @@ export default class AwtaarIntro {
     // =============================================
 
     destroy() {
+        clearTimeout(this.showTimer)
+        clearTimeout(this.hideTimer)
+        clearTimeout(this.readyTimer)
 
         if (this.element) {
 
