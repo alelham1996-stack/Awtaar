@@ -30,6 +30,7 @@ import {
     addNeutron,
     compactCell,
     describeAtom,
+    elementByZ,
     gradeElementChoice,
     gradeIsotopeReason,
     gradeIsotopeRelation,
@@ -82,6 +83,8 @@ const COPY = {
         sameA: 'العدد الكتلي متساوٍ',
         isotopeYes: 'كلاهما كربون. النظيران يتفقان في عدد البروتونات ويختلفان في النيوترونات.',
         isotopeNo: 'عدّ البروتونات في النواتين. الرمز يتحدد بها.',
+        exercise: 'ذرة التمرين',
+        chose: (name, symbol) => `اخترت ${name} (${symbol}).`,
         cloudHidden: 'السحابة الإلكترونية مخفية. انظر إلى النواة.',
         source: 'المرجع: OpenStax Chemistry 2e، القسم 2.3 والقسم 2.5. أوزان ذرية مختصرة للتدريس وفق أسلوب IUPAC، وليست بثًا مباشرًا. حدود توزيع الإلكترونات المبسّط مذكورة في الخطة (15 ديسمبر 2026).'
     },
@@ -129,6 +132,8 @@ const COPY = {
         sameA: 'The mass numbers match',
         isotopeYes: 'Both are carbon. Isotopes share a proton count and differ in neutrons.',
         isotopeNo: 'Count the protons in the two nuclei. The symbol follows that count.',
+        exercise: 'Exercise atom',
+        chose: (name, symbol) => `You chose ${name} (${symbol}).`,
         cloudHidden: 'The electron cloud is hidden. Look at the nucleus.',
         source: 'Reference: OpenStax Chemistry 2e, §2.3 and §2.5. Abridged teaching weights follow the IUPAC style and are not a live feed. The limit of the simplified electron picture is the one named in the plan (15 Dec 2026).'
     }
@@ -404,6 +409,23 @@ export default class PeriodicTableExperiment {
 
         this.selectedZ = z
 
+        const picked =
+            elementByZ(z)
+
+        const pickedName =
+            this.language === 'ar'
+                ? picked.nameAr
+                : picked.nameEn
+
+        const chosenLine =
+            text(this.language, 'chose')(
+                pickedName,
+                picked.symbol
+            )
+
+        let gradeLine =
+            ''
+
         if (this.step === 0 || this.step === 2) {
 
             const grade =
@@ -415,7 +437,7 @@ export default class PeriodicTableExperiment {
 
             if (grade.ok) {
                 this.cloudHidden = false
-                this.feedback =
+                gradeLine =
                     text(
                         this.language,
                         this.step === 0
@@ -423,13 +445,18 @@ export default class PeriodicTableExperiment {
                             : 'ionYes'
                     )
             } else if (grade.reason === 'electrons') {
-                this.feedback =
+                gradeLine =
                     text(this.language, 'electronTrap')
             } else {
-                this.feedback =
+                gradeLine =
                     text(this.language, 'unnamedNo')
             }
         }
+
+        this.feedback =
+            gradeLine
+                ? `${chosenLine} ${gradeLine}`
+                : chosenLine
 
         this.render()
     }
@@ -614,6 +641,57 @@ export default class PeriodicTableExperiment {
     }
 
 
+    factRows(
+        atom,
+        language,
+        titleAr,
+        titleEn
+    ) {
+
+        const described =
+            describeAtom(atom)
+
+        const element =
+            described.element
+
+        const name =
+            language === 'ar'
+                ? element.nameAr
+                : element.nameEn
+
+        const heading =
+            titleAr
+                ? (
+                    language === 'ar'
+                        ? titleAr
+                        : titleEn
+                )
+                : `${element.symbol} · ${name}`
+
+        return [
+            [text(language, 'exercise'), heading],
+            [text(language, 'period'), String(element.period)],
+            [text(language, 'group'), String(element.group)],
+            [text(language, 'relative'), String(element.relativeAtomicMass)],
+            [text(language, 'protons'), String(atom.protons)],
+            [text(language, 'neutrons'), String(atom.neutrons)],
+            [
+                text(language, 'electrons'),
+                this.cloudHidden
+                    ? '—'
+                    : String(atom.electrons)
+            ],
+            [text(language, 'massNumber'), String(described.massNumber)],
+            [
+                text(language, 'charge'),
+                described.charge > 0
+                    ? `+${described.charge}`
+                    : String(described.charge)
+            ]
+        ]
+    }
+
+
     renderSchematic(
         atom,
         title
@@ -739,14 +817,6 @@ export default class PeriodicTableExperiment {
 
         this.renderActions()
 
-        const described =
-            describeAtom(this.atom)
-
-        const selected =
-            ELEMENTS.find(
-                element => element.z === this.selectedZ
-            )
-
         this.cells.forEach(
             (button, z) => {
 
@@ -799,6 +869,9 @@ export default class PeriodicTableExperiment {
             this.isotopeBox.hidden = false
         } else {
 
+            const described =
+                describeAtom(this.atom)
+
             const kind =
                 described.charge === 0
                     ? text(language, 'neutral')
@@ -825,22 +898,16 @@ export default class PeriodicTableExperiment {
             this.schematic.append(hidden)
         }
 
-        const name =
-            language === 'ar'
-                ? selected.nameAr
-                : selected.nameEn
-
-        const rows = [
-            [language === 'ar' ? 'العنصر المحدد' : 'Selected element', `${selected.symbol} · ${name}`],
-            [text(language, 'period'), String(selected.period)],
-            [text(language, 'group'), String(selected.group)],
-            [text(language, 'relative'), String(selected.relativeAtomicMass)],
-            [text(language, 'protons'), String(this.atom.protons)],
-            [text(language, 'neutrons'), String(this.atom.neutrons)],
-            [text(language, 'electrons'), this.cloudHidden ? '—' : String(this.atom.electrons)],
-            [text(language, 'massNumber'), String(described.massNumber)],
-            [text(language, 'charge'), described.charge > 0 ? `+${described.charge}` : String(described.charge)]
-        ]
+        const rows =
+            this.step === 3
+                ? [
+                    ...this.factRows(CARBON_12, language, 'كربون-12', 'Carbon-12'),
+                    ...this.factRows(CARBON_14, language, 'كربون-14', 'Carbon-14')
+                ]
+                : this.factRows(
+                    this.atom,
+                    language
+                )
 
         this.facts.replaceChildren()
 
