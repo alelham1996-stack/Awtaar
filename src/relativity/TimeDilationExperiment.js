@@ -1884,7 +1884,7 @@ export default class TimeDilationExperiment {
        WORLD MOTION
        ========================================================= */
 
-    updateWorld(delta) {
+    updateWorld() {
 
         /*
          * Subtle forward movement of the

@@ -8,7 +8,7 @@ import './auth.css'
 import AuthService from './AuthService.js'
 
 import {
-    t,
+    setLanguage,
     getLanguage
 } from '../locales/i18n.js'
 
@@ -234,6 +234,8 @@ export default class AuthUI {
 
         this.bindEvents()
 
+        this.onLanguageChange = () => this.applyLanguage()
+        window.addEventListener('awtaar-language-change', this.onLanguageChange)
         this.applyLanguage()
 
     }
@@ -894,19 +896,7 @@ export default class AuthUI {
        ===================================================== */
 
     toggleLanguage() {
-
-        /*
-         * We intentionally do not change the
-         * global Awtaar language here yet.
-         *
-         * The authentication interface follows
-         * the existing language system.
-         */
-
-        console.log(
-            'Awtaar Auth: language toggle requested.'
-        )
-
+        setLanguage(getLanguage() === 'ar' ? 'en' : 'ar')
     }
 
 
@@ -1129,6 +1119,7 @@ export default class AuthUI {
        ===================================================== */
 
     destroy() {
+        window.removeEventListener('awtaar-language-change', this.onLanguageChange)
 
         if (
             this.container

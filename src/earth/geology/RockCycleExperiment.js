@@ -2466,7 +2466,7 @@ export default class RockCycleExperiment {
        HEAT UPDATE
        ===================================================== */
 
-    updateHeat(delta) {
+    updateHeat() {
 
         const active =
             this.currentStage === 5 ||

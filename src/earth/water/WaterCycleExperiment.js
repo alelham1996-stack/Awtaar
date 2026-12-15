@@ -323,7 +323,7 @@ export default class WaterCycleExperiment {
                 return value
             }
 
-        } catch (error) {
+        } catch {
             /*
              * Safe fallback.
              */

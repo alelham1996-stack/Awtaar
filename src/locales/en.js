@@ -115,6 +115,8 @@ export default {
 
     common: {
 
+        comingSoon: 'Coming soon',
+
         back:
             'Back',
 
@@ -2343,6 +2345,8 @@ export default {
      */
 
     chemistryWorld: {
+
+        locked: 'Coming soon',
 
         title:
             'Chemistry Galaxy',
