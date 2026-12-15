@@ -12,6 +12,11 @@ import {
     getLanguage
 } from '../../locales/i18n.js'
 
+import {
+    boundaryFor,
+    gradeBoundary
+} from './plateModel.js'
+
 
 export default class PlateTectonics {
 
@@ -1781,6 +1786,8 @@ export default class PlateTectonics {
         this.container.appendChild(
             this.exitButton
         )
+
+        this.appendBoundaryPrompt()
     }
 
 
@@ -1951,6 +1958,95 @@ export default class PlateTectonics {
         this.updateConvergentButtons()
 
         this.updateInfo()
+        this.renderBoundaryPrompt()
+    }
+
+
+    appendBoundaryPrompt() {
+
+        this.boundaryGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'plate-boundary'
+        panel.style.pointerEvents = 'auto'
+
+        this.boundaryAsk = document.createElement('p')
+        this.boundaryChoices = document.createElement('div')
+        this.boundaryResult = document.createElement('p')
+
+        panel.append(this.boundaryAsk, this.boundaryChoices, this.boundaryResult)
+
+        this.boundaryChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.boundaryGuess = choice
+            this.renderBoundaryPrompt()
+        })
+
+        this.container.append(panel)
+        this.renderBoundaryPrompt()
+    }
+
+
+    renderBoundaryPrompt() {
+
+        if (!this.boundaryAsk) {
+            return
+        }
+
+        const arabic = this.language === 'ar'
+        const apart = boundaryFor('apart')
+        const together = boundaryFor('together')
+        const past = boundaryFor('past')
+        const names = {
+            ridge: arabic ? 'ظهر محيطي' : 'ridge',
+            rift: arabic ? 'خسف' : 'rift',
+            trench: arabic ? 'خندق' : 'trench',
+            mountains: arabic ? 'جبال' : 'mountains',
+            fault: arabic ? 'صدع' : 'fault'
+        }
+        const list = landforms => landforms.map(id => names[id]).join(arabic ? ' و' : ' and ')
+
+        this.boundaryAsk.textContent = arabic
+            ? 'صفيحتان تتحركان متباعدتين. ما نوع الحد وما الشكل المتوقع؟'
+            : 'Two plates move apart. What boundary is that, and which landform do you expect?'
+
+        this.boundaryChoices.replaceChildren()
+
+        ;[
+            ['divergent', arabic ? 'تباعد، وظهر أو خسف' : 'Divergent, with a ridge or a rift'],
+            ['convergent', arabic ? 'تقارب، وخندق' : 'Convergent, with a trench'],
+            ['transform', arabic ? 'تحويلي، وصدع فقط' : 'Transform, with a fault']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.boundaryChoices.append(button)
+        })
+
+        if (!this.boundaryGuess) {
+
+            this.boundaryResult.textContent = arabic
+                ? 'الأشكال الثلاثة تظهر بعد الاختيار. المرجع: USGS، Understanding plate motions.'
+                : 'The three landform lists appear after the choice. Reference: USGS, Understanding plate motions.'
+
+            return
+        }
+
+        const correct = gradeBoundary('apart', this.boundaryGuess) && apart.type === 'divergent'
+
+        this.boundaryResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'التباعد حدّ تباعدي.'} تباعد: ${apart.landforms.join(' و')}. تقارب: ${together.landforms.join(' و')}. انزلاق: ${past.landforms.join(' و')}.`
+            : `${correct ? 'Right.' : 'Moving apart is a divergent boundary.'} Apart: ${apart.landforms.join(' and ')}. Together: ${together.landforms.join(' and ')}. Sliding past: ${past.landforms.join(' and ')}.`
     }
 
 
