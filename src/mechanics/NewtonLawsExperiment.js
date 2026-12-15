@@ -32,6 +32,11 @@ import {
     getLanguage
 } from '../locales/i18n.js'
 
+import {
+    doubledMassComparison,
+    netForceAndAcceleration
+} from './newtonModel.js'
+
 
 export default class NewtonLawsExperiment {
 
@@ -137,6 +142,8 @@ export default class NewtonLawsExperiment {
         this.force = 0
 
         this.friction = 0.12
+
+        this.massComparison = null
 
         this.velocity = 0
 
@@ -1393,6 +1400,20 @@ export default class NewtonLawsExperiment {
 
 
                 <button
+                    class="newton-laws-secondary"
+                    type="button"
+                    data-action="mass-compare"
+                >
+                    ضاعف الكتلة بلا احتكاك
+                </button>
+
+                <p
+                    class="newton-laws-note"
+                    data-role="mass-compare"
+                ></p>
+
+
+                <button
                     class="newton-laws-action"
                     type="button"
                     data-action="apply"
@@ -1529,6 +1550,18 @@ export default class NewtonLawsExperiment {
         this.dom.message =
             this.ui.querySelector(
                 '[data-role="message"]'
+            )
+
+
+        this.dom.massCompare =
+            this.ui.querySelector(
+                '[data-action="mass-compare"]'
+            )
+
+
+        this.dom.massCompareNote =
+            this.ui.querySelector(
+                '[data-role="mass-compare"]'
             )
 
 
@@ -1755,6 +1788,20 @@ export default class NewtonLawsExperiment {
         /* -----------------------------------------------
            FRICTION CONTROL
            ----------------------------------------------- */
+
+        if (this.dom.massCompare) {
+
+            this.dom.massCompare.addEventListener(
+                'click',
+                () => {
+
+                    this.compareDoubledMass()
+
+                }
+            )
+
+        }
+
 
         if (this.dom.frictionControl) {
 
@@ -1991,6 +2038,21 @@ export default class NewtonLawsExperiment {
 
             }
         )
+
+
+        if (this.dom.massCompare) {
+
+            this.dom.massCompare.textContent =
+                this.tx(
+                    'newtonLaws.massCompare',
+                    'ضاعف الكتلة بلا احتكاك',
+                    'Double the mass with no friction'
+                )
+
+        }
+
+
+        this.renderMassComparison()
 
 
         if (applyButton)
@@ -2603,40 +2665,136 @@ export default class NewtonLawsExperiment {
 
     calculateAcceleration() {
 
-        const gravity =
-            0.5
-
+        const result =
+            netForceAndAcceleration({
+                force: this.force,
+                mass: this.mass,
+                friction: this.friction
+            })
 
         this.frictionForce =
-            this.friction *
-            this.mass *
-            gravity
-
+            result.frictionForce
 
         this.netForce =
-            this.force -
-            this.frictionForce
+            result.netForce
+
+        this.acceleration =
+            result.acceleration
+
+        return this.acceleration
+
+    }
 
 
-        if (this.netForce <= 0) {
+    /* =====================================================
+       DOUBLE MASS, NO FRICTION
 
-            this.netForce =
-                0
+       Content plan, physics galaxy: fix the force, double
+       the mass, compare acceleration with friction absent.
+       OpenStax College Physics 2e, §4.3.
+       ===================================================== */
 
-            this.acceleration =
-                0
+    compareDoubledMass() {
 
-            return 0
+        if (
+            !(this.force > 0)
+        ) {
 
+            this.massComparison = {
+                kind: 'need-force'
+            }
+
+            this.renderMassComparison()
+
+            return
         }
 
 
-        this.acceleration =
-            this.netForce /
+        const baseMass =
             this.mass
 
+        const comparison =
+            doubledMassComparison(
+                this.force,
+                baseMass
+            )
 
-        return this.acceleration
+        this.setFriction(0)
+
+        this.applyForce()
+
+        const doubled =
+            baseMass * 2
+
+        this.setMass(
+            Math.min(10, doubled)
+        )
+
+        this.massComparison = {
+            kind: 'compared',
+            force: this.force,
+            comparison,
+            clamped: doubled > 10,
+            sceneMass: this.mass
+        }
+
+        this.renderMassComparison()
+
+    }
+
+
+    renderMassComparison() {
+
+        if (
+            !this.dom.massCompareNote
+        ) {
+
+            return
+        }
+
+
+        const arabic =
+            getLanguage() !== 'en'
+
+        const note =
+            this.massComparison
+
+        if (
+            !note
+        ) {
+
+            this.dom.massCompareNote.textContent =
+                ''
+
+            return
+        }
+
+
+        if (
+            note.kind === 'need-force'
+        ) {
+
+            this.dom.massCompareNote.textContent =
+                arabic
+                    ? 'ثبّت قوة أكبر من صفر أولًا، ثم ضاعف الكتلة.'
+                    : 'Set a force above zero first, then double the mass.'
+
+            return
+        }
+
+
+        const { comparison } = note
+
+        const first =
+            comparison.first.toFixed(2)
+
+        const second =
+            comparison.second.toFixed(2)
+
+        this.dom.massCompareNote.textContent =
+            arabic
+                ? `بلا احتكاك والقوة ${note.force} ثابتة: الكتلة ${comparison.mass} تعطي تسارع ${first}، وضعفها يعطي ${second}. التسارع ينتصف. ${note.clamped ? `شريط الكتلة يتوقف عند ${note.sceneMass}. ` : ''}الاحتكاك هنا معامل المشهد لا تسارع الجاذبية 9.81. المرجع: OpenStax College Physics 2e، القسم 4.3.`
+                : `With no friction and force ${note.force} held fixed: mass ${comparison.mass} gives acceleration ${first}, and double the mass gives ${second}. The acceleration is halved. ${note.clamped ? `The mass slider stops at ${note.sceneMass}. ` : ''}Scene friction is a coefficient, not g = 9.81. Reference: OpenStax College Physics 2e, §4.3.`
 
     }
 
