@@ -93,7 +93,7 @@ const COPY = {
         legend: 'فئات العناصر',
         chose: (name, symbol) => `اخترت ${name} (${symbol}).`,
         cloudHidden: 'السحابة الإلكترونية مخفية. انظر إلى النواة.',
-        source: 'المرجع: OpenStax Chemistry 2e، القسم 2.3 والقسم 2.5. أوزان ذرية مختصرة للتدريس وفق أسلوب IUPAC، وليست بثًا مباشرًا. حدود توزيع الإلكترونات المبسّط مذكورة في الخطة (15 ديسمبر 2026).'
+        source: 'المرجع: OpenStax Chemistry 2e، القسم 2.3 والقسم 2.5. الكتل الذرية النسبية قيم تقليدية داخل جدول CIAAW 2024 (ciaaw.org/atomic-weights.htm)، لا قياسات جديدة. حدود توزيع الإلكترونات المبسّط مذكورة في الخطة (15 ديسمبر 2026).'
     },
 
     en: {
@@ -144,7 +144,7 @@ const COPY = {
         legend: 'Element categories',
         chose: (name, symbol) => `You chose ${name} (${symbol}).`,
         cloudHidden: 'The electron cloud is hidden. Look at the nucleus.',
-        source: 'Reference: OpenStax Chemistry 2e, §2.3 and §2.5. Abridged teaching weights follow the IUPAC style and are not a live feed. The limit of the simplified electron picture is the one named in the plan (15 Dec 2026).'
+        source: 'Reference: OpenStax Chemistry 2e, §2.3 and §2.5. Relative atomic masses are conventional values inside the CIAAW 2024 table (ciaaw.org/atomic-weights.htm), not new measurements. The limit of the simplified electron picture is the one named in the plan (15 Dec 2026).'
     }
 }
 

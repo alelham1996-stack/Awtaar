@@ -10,8 +10,10 @@
  *   https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism
  *   OpenStax Chemistry 2e, §2.5 The Periodic Table
  *   https://openstax.org/books/chemistry-2e/pages/2-5-the-periodic-table
- *   IUPAC periodic table groups and CIAAW standard atomic weights
- *   (abridged values used here are teaching figures, not a live feed).
+ *   IUPAC groups, and CIAAW standard atomic weights (2024 table):
+ *   https://ciaaw.org/atomic-weights.htm
+ *   Where CIAAW gives an interval, the value shown is a conventional
+ *   figure inside that interval. It is not a new measurement.
  *
  * relativeAtomicMass is the weighted-mean standard atomic weight.
  * abundantMassNumber is the mass number of one common isotope
@@ -21,6 +23,56 @@
  */
 
 export const SHELL_CAPACITIES = [2, 8, 8]
+
+
+/*
+ * CIAAW standard atomic weights, 2024 definitive table.
+ * A pair is an interval for normal materials. A number is
+ * the standard atomic weight.
+ * https://ciaaw.org/atomic-weights.htm
+ */
+export const CIAAW_2024 = {
+    1: [1.00784, 1.00811],
+    2: 4.002602,
+    3: [6.938, 6.997],
+    4: 9.0121831,
+    5: [10.806, 10.821],
+    6: [12.0096, 12.0116],
+    7: [14.00643, 14.00728],
+    8: [15.99903, 15.99977],
+    9: 18.998403162,
+    10: 20.1797,
+    11: 22.98976928,
+    12: [24.304, 24.307],
+    13: 26.9815384,
+    14: [28.084, 28.086],
+    15: 30.973761998,
+    16: [32.059, 32.076],
+    17: [35.446, 35.457],
+    18: [39.792, 39.963]
+}
+
+
+export function matchesCiaaw(
+    z,
+    value
+) {
+
+    const reference =
+        CIAAW_2024[z]
+
+    if (
+        Array.isArray(reference)
+    ) {
+
+        return (
+            value >= reference[0] &&
+            value <= reference[1]
+        )
+    }
+
+    return Math.abs(value - reference) < 0.001
+}
 
 
 /*
@@ -141,7 +193,7 @@ export const ELEMENTS = [
         period: 2,
         group: 16,
         category: 'nonmetal',
-        relativeAtomicMass: 15.999,
+        relativeAtomicMass: 15.9994,
         abundantMassNumber: 16
     },
     {

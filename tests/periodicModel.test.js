@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
     CATEGORY_LABELS,
     ELEMENTS,
+    matchesCiaaw,
     shellCounts
 } from '../src/chemistry/periodic/elements.js'
 
@@ -210,6 +211,32 @@ test(
         assert.deepEqual(
             compactCell(elementByZ(2)),
             { row: 0, column: 7 }
+        )
+    }
+)
+
+
+test(
+    'relative atomic masses sit inside the CIAAW 2024 table',
+    () => {
+
+        ELEMENTS.forEach(
+            element => {
+
+                assert.equal(
+                    matchesCiaaw(
+                        element.z,
+                        element.relativeAtomicMass
+                    ),
+                    true,
+                    element.symbol
+                )
+            }
+        )
+
+        assert.equal(
+            matchesCiaaw(3, 7),
+            false
         )
     }
 )
