@@ -4,6 +4,13 @@
 
 import * as THREE from 'three'
 import './Collision.css'
+import { elasticVelocities, timeToContact } from './collisionMath.js'
+
+const scenarios = {
+    exchange: [2, 2, 2.4, -1.2],
+    balanced: [2, 1, 1, -2],
+    rebound: [0.5, 4, 3, -0.5]
+}
 import { t, getLanguage } from '../locales/i18n.js'
 
 export default class CollisionExperiment {
@@ -90,7 +97,6 @@ export default class CollisionExperiment {
         this.velocity1After = 0
         this.velocity2After = 0
 
-        this.restitution = 1.0
 
         this.momentumBefore = 0
         this.momentumAfter = 0
@@ -737,6 +743,13 @@ export default class CollisionExperiment {
                 <section
                     class="collision-panel collision-controls">
 
+                    <select class="collision-scenario" data-role="scenario">
+                        <option value=""></option>
+                        <option value="exchange"></option>
+                        <option value="balanced"></option>
+                        <option value="rebound"></option>
+                    </select>
+
                     <div class="collision-data">
 
                         <div class="collision-data-grid">
@@ -994,6 +1007,7 @@ export default class CollisionExperiment {
 
         this.dom = {
 
+            scenario: q('scenario'),
             eyebrow: q('eyebrow'),
             title: q('title'),
             subtitle: q('subtitle'),
@@ -1374,91 +1388,27 @@ export default class CollisionExperiment {
         }
 
 
-        if (this.dom.mass1Input) {
+        const { scenario, mass1Input, mass2Input, velocity1Input, velocity2Input } = this.dom
+        scenario.addEventListener('change', () => {
+            const values = scenarios[scenario.value]
+            if (!values) return
+            const [m1, m2, u1, u2] = values
+            this.mass1 = m1
+            this.mass2 = m2
+            this.velocity1Initial = u1
+            this.velocity2Initial = u2
+            this.reset()
+        })
 
-            this.dom.mass1Input.addEventListener(
-                'input',
-                event => {
-
-                    this.mass1 =
-                        parseFloat(
-                            event.target.value
-                        )
-
-                    this.updateUI()
-                    this.updateObjectScale()
-                    this.emitState()
-                }
-            )
-        }
-
-
-        if (this.dom.mass2Input) {
-
-            this.dom.mass2Input.addEventListener(
-                'input',
-                event => {
-
-                    this.mass2 =
-                        parseFloat(
-                            event.target.value
-                        )
-
-                    this.updateUI()
-                    this.updateObjectScale()
-                    this.emitState()
-                }
-            )
-        }
-
-
-        if (this.dom.velocity1Input) {
-
-            this.dom.velocity1Input.addEventListener(
-                'input',
-                event => {
-
-                    this.velocity1Initial =
-                        parseFloat(
-                            event.target.value
-                        )
-
-                    if (!this.started) {
-
-                        this.velocity1 =
-                            this.velocity1Initial
-                    }
-
-                    this.updateUI()
-                    this.updateArrows()
-                    this.emitState()
-                }
-            )
-        }
-
-
-        if (this.dom.velocity2Input) {
-
-            this.dom.velocity2Input.addEventListener(
-                'input',
-                event => {
-
-                    this.velocity2Initial =
-                        parseFloat(
-                            event.target.value
-                        )
-
-                    if (!this.started) {
-
-                        this.velocity2 =
-                            this.velocity2Initial
-                    }
-
-                    this.updateUI()
-                    this.updateArrows()
-                    this.emitState()
-                }
-            )
+        for (const [input, field] of [
+            [mass1Input, 'mass1'], [mass2Input, 'mass2'],
+            [velocity1Input, 'velocity1Initial'], [velocity2Input, 'velocity2Initial']
+        ]) {
+            input.addEventListener('input', () => {
+                scenario.value = ''
+                this[field] = input.valueAsNumber
+                this.reset()
+            })
         }
     }
 
@@ -1475,6 +1425,13 @@ export default class CollisionExperiment {
         ) {
             return
         }
+
+        const scenario = this.dom.scenario
+        scenario.setAttribute('aria-label', this.language === 'ar' ? 'حالة التصادم' : 'Collision scenario')
+        const labels = this.language === 'ar'
+            ? ['إعداد يدوي', 'كتلتان متساويتان · تبادل السرعتين', 'زخم كلي يساوي صفراً', 'ارتداد الجسم الأخف']
+            : ['Custom settings', 'Equal masses · swap velocities', 'Zero total momentum', 'Lighter body rebounds']
+        labels.forEach((label, i) => { scenario.options[i].textContent = label })
 
         this.dom.eyebrow.textContent =
             this.tx(
@@ -1765,37 +1722,11 @@ export default class CollisionExperiment {
 
     calculateAfterCollision() {
 
-        const m1 =
-            this.mass1
-
-        const m2 =
-            this.mass2
-
-        const u1 =
-            this.velocity1
-
-        const u2 =
-            this.velocity2
-
-        const v1 =
-            (
-                (m1 - m2) * u1 +
-                2 * m2 * u2
-            ) /
-            (m1 + m2)
-
-        const v2 =
-            (
-                2 * m1 * u1 +
-                (m2 - m1) * u2
-            ) /
-            (m1 + m2)
-
-        this.velocity1After =
-            v1 * this.restitution
-
-        this.velocity2After =
-            v2 * this.restitution
+        const [v1, v2] = elasticVelocities(
+            this.mass1, this.mass2, this.velocity1, this.velocity2
+        )
+        this.velocity1After = v1
+        this.velocity2After = v2
 
         this.momentumAfter =
             this.mass1 *
@@ -1841,72 +1772,26 @@ export default class CollisionExperiment {
             return
         }
 
-        this.time += delta
-
+        // Split the frame at contact so fast bodies cannot cross between frames.
+        let remaining = delta
         if (!this.hasImpacted) {
-
-            this.body1.position.x +=
-                this.velocity1 * delta
-
-            this.body2.position.x +=
-                this.velocity2 * delta
-
-            this.addTrailPoint(
-                this.trail1,
-                this.body1.position
-            )
-
-            this.addTrailPoint(
-                this.trail2,
-                this.body2.position
-            )
-
-            const distance =
-                Math.abs(
-                    this.body2.position.x -
-                    this.body1.position.x
-                )
-
-            const collisionDistance =
-                1.44
-
-            if (
-                distance <=
-                collisionDistance
-            ) {
-
+            const edge1 = this.body1.position.x + this.body1.geometry.parameters.radius * this.body1.scale.x
+            const edge2 = this.body2.position.x - this.body2.geometry.parameters.radius * this.body2.scale.x
+            const contact = timeToContact(edge1, edge2, this.velocity1, this.velocity2)
+            if (contact <= delta) {
+                this.advanceBodies(contact)
+                this.collisionX = edge1 + this.velocity1 * contact
                 this.performImpact()
+                remaining -= contact
             }
+        }
 
-        } else {
-
-            this.body1.position.x +=
-                this.velocity1 * delta
-
-            this.body2.position.x +=
-                this.velocity2 * delta
-
-            this.addTrailPoint(
-                this.trail1,
-                this.body1.position
-            )
-
-            this.addTrailPoint(
-                this.trail2,
-                this.body2.position
-            )
-
-            if (
-                Math.abs(
-                    this.body1.position.x
-                ) > 7 ||
-                Math.abs(
-                    this.body2.position.x
-                ) > 7
-            ) {
-
-                this.completeExperiment()
-            }
+        this.advanceBodies(remaining)
+        if (this.hasImpacted && (
+            Math.abs(this.body1.position.x) > 7 ||
+            Math.abs(this.body2.position.x) > 7
+        )) {
+            this.completeExperiment()
         }
 
         this.updateArrows()
@@ -1915,6 +1800,14 @@ export default class CollisionExperiment {
         this.render()
     }
 
+
+    advanceBodies(dt) {
+        this.time += dt
+        this.body1.position.x += this.velocity1 * dt
+        this.body2.position.x += this.velocity2 * dt
+        this.addTrailPoint(this.trail1, this.body1.position)
+        this.addTrailPoint(this.trail2, this.body2.position)
+    }
 
     performImpact() {
 
@@ -1928,12 +1821,6 @@ export default class CollisionExperiment {
             this.time
 
         this.calculateAfterCollision()
-
-        this.body1.position.x =
-            this.collisionX - 0.72
-
-        this.body2.position.x =
-            this.collisionX + 0.72
 
         this.velocity1 =
             this.velocity1After
@@ -2144,6 +2031,7 @@ export default class CollisionExperiment {
 
         if (this.impactLight) {
 
+            this.impactLight.position.x = this.collisionX
             this.impactLight.intensity =
                 5
         }
@@ -2217,6 +2105,11 @@ export default class CollisionExperiment {
             !this.dom.mass1Value
         ) {
             return
+        }
+
+        for (const input of [this.dom.scenario, this.dom.mass1Input, this.dom.mass2Input,
+            this.dom.velocity1Input, this.dom.velocity2Input]) {
+            if (input.disabled !== this.running) input.disabled = this.running
         }
 
         this.dom.mass1Value.textContent =
@@ -2500,10 +2393,8 @@ export default class CollisionExperiment {
         this.velocity1After = 0
         this.velocity2After = 0
 
-        this.momentumBefore = 0
+        this.calculateBeforeCollision()
         this.momentumAfter = 0
-
-        this.energyBefore = 0
         this.energyAfter = 0
 
         if (this.body1) {
