@@ -1,0 +1,36 @@
+.water-states {
+    position: fixed;
+    inset: 0;
+    z-index: 2600;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 24px;
+    background: #071018;
+    color: #f4f7fb;
+    line-height: 1.7;
+}
+
+.water-states[hidden] {
+    display: none;
+}
+
+.water-states div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.water-states button,
+.water-states h2,
+.water-states p {
+    font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .water-states,
+    .water-states button {
+        transition: none;
+        animation: none;
+    }
+}

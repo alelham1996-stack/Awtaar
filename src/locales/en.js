@@ -1692,7 +1692,7 @@ export default {
                     'States of Water',
 
                 description:
-                    'Explore how water transitions between its solid, liquid, and gaseous states.'
+                    'Heat pure ice at constant pressure, follow the temperature curve, and explain the pause while it melts.'
             },
 
             oceanCurrents: {
