@@ -226,6 +226,8 @@ export default {
 
         timeDilation: {
 
+            journey: 'In 10 observer years, the traveler experiences {years} years at constant speed.',
+
             title:
                 'Time Dilation',
 

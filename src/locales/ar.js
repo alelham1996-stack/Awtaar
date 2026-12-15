@@ -223,6 +223,8 @@ relativeWorld: {
 
     timeDilation: {
 
+        journey: 'خلال 10 سنوات عند الراصد، يمرّ على المسافر {years} سنة بسرعة ثابتة.',
+
         title:
             'تمدد الزمن',
 
