@@ -38,6 +38,8 @@ import CellWorldUI from './CellWorldUI.js'
 
 import GeneticsWorldUI from './genetics/GeneticsWorldUI.js'
 
+import MangroveFoodWeb from './MangroveFoodWeb.js'
+
 import {
     t,
     getLanguage
@@ -550,6 +552,35 @@ export default class BiologyWorldUI {
 
                 position:
                     'human-body'
+            },
+
+
+            /* ------------------------------------------------
+               MANGROVE
+               ------------------------------------------------ */
+
+            {
+                key: 'mangrove',
+
+                symbol: '🌿',
+
+                titleKey:
+                    'biologyWorld.mangrove',
+
+                title:
+                    'شبكة غذاء القرم',
+
+                descriptionKey:
+                    'biologyWorld.mangroveDescription',
+
+                description:
+                    'غيّر وفرة القرم في نموذج مبسّط وتتبع الأثر عبر رابطين.',
+
+                available:
+                    true,
+
+                position:
+                    'mangrove'
             },
 
 
@@ -1785,6 +1816,16 @@ export default class BiologyWorldUI {
            ------------------------------------------------- */
 
         if (
+            key === 'mangrove'
+        ) {
+
+            this.openMangrove()
+
+            return
+        }
+
+
+        if (
             key === 'genetics'
         ) {
 
@@ -1825,6 +1866,21 @@ export default class BiologyWorldUI {
     /* =====================================================
        OPEN CELL WORLD
        ===================================================== */
+
+    openMangrove() {
+
+        this.hide()
+
+        if (!this.mangroveFoodWeb) {
+            this.mangroveFoodWeb = new MangroveFoodWeb(this)
+        }
+
+        this.mangroveFoodWeb.show()
+        this.transitioning = false
+
+        this.worldElements.get('mangrove')?.button.classList.remove('is-opening')
+    }
+
 
     openCellWorld() {
 

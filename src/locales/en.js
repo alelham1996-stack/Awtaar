@@ -926,6 +926,12 @@ export default {
          * =================================================
          */
 
+        mangrove:
+            'Mangrove food web',
+
+        mangroveDescription:
+            'Change grey-mangrove abundance in a simplified model and follow the indirect effect across two links.',
+
         ecology:
             'Ecology World',
 
