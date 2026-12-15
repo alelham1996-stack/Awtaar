@@ -3,6 +3,10 @@ import './quantum-world.css'
 import QuantumExperiment from '../quantum/QuantumExperiment.js'
 import QuantumSuperposition from '../quantum/QuantumSuperposition.js'
 import { gradeScreenReading } from '../quantum/doubleSlitModel.js'
+import {
+    equalSuperposition,
+    gradeOneMeasurement
+} from '../quantum/superpositionModel.js'
 
 
 export default class QuantumWorldUI {
@@ -696,6 +700,7 @@ export default class QuantumWorldUI {
         )
 
         this.appendDoubleSlitReading()
+        this.appendSuperpositionReading()
 
 
         /*
@@ -2646,6 +2651,7 @@ export default class QuantumWorldUI {
         )
 
         this.renderDoubleSlitReading(language)
+        this.renderSuperpositionReading(language)
 
     }
 
@@ -2684,6 +2690,102 @@ export default class QuantumWorldUI {
 
         this.doubleSlitPanel = panel
         this.experimentUI.append(panel)
+    }
+
+
+    appendSuperpositionReading() {
+
+        this.superpositionGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'quantum-reading'
+        panel.hidden = true
+        panel.style.pointerEvents = 'auto'
+
+        this.superpositionAsk = document.createElement('p')
+        this.superpositionChoices = document.createElement('div')
+        this.superpositionResult = document.createElement('p')
+
+        panel.append(
+            this.superpositionAsk,
+            this.superpositionChoices,
+            this.superpositionResult
+        )
+
+        this.superpositionChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.superpositionGuess = choice
+            this.renderSuperpositionReading()
+        })
+
+        this.superpositionPanel = panel
+        this.experimentUI.append(panel)
+    }
+
+
+    renderSuperpositionReading(language = this.getCurrentLanguage()) {
+
+        if (!this.superpositionPanel) {
+            return
+        }
+
+        const visible = this.activeExperiment === 'superposition'
+
+        this.superpositionPanel.hidden = !visible
+
+        if (!visible) {
+            return
+        }
+
+        const arabic = language !== 'en'
+        const outcomes = equalSuperposition()
+
+        this.superpositionPanel.dir = arabic ? 'rtl' : 'ltr'
+
+        this.superpositionAsk.textContent =
+            arabic
+                ? 'حالة متراكبة بالتساوي. قياس واحد يعطيك ماذا؟'
+                : 'An equal superposition. What does one measurement give you?'
+
+        this.superpositionChoices.replaceChildren()
+
+        ;[
+            ['one-outcome', arabic ? 'نتيجة واحدة من النتيجتين' : 'One of the two outcomes'],
+            ['both', arabic ? 'النتيجتان معًا على الجهاز' : 'Both outcomes on the meter'],
+            ['probability-on-the-meter', arabic ? 'الاحتمال مكتوبًا على الجهاز' : 'The probability written on the meter']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.superpositionChoices.append(button)
+        })
+
+        if (!this.superpositionGuess) {
+
+            this.superpositionResult.textContent =
+                arabic
+                    ? 'معنى الاحتمال يظهر بعد الاختيار. المرجع: OpenStax College Physics 2e، القسم 29.7.'
+                    : 'What the probability means appears after the choice. Reference: OpenStax College Physics 2e, §29.7.'
+
+            return
+        }
+
+        const correct = gradeOneMeasurement(this.superpositionGuess)
+
+        this.superpositionResult.textContent =
+            arabic
+                ? `${correct ? 'صحيح.' : 'القياس الواحد يعطي نتيجة واحدة.'} احتمال كل نتيجة ${(outcomes.up * 100).toFixed(0)}٪. هذا الاحتمال يصف تكرار التحضير والقياس، لا قراءتين في قياس واحد.`
+                : `${correct ? 'Right.' : 'One measurement returns one outcome.'} Each outcome has probability ${(outcomes.up * 100).toFixed(0)}%. That probability describes repeated preparation and measurement, not two readings in one measurement.`
     }
 
 
