@@ -1430,6 +1430,11 @@ export default class TimeDilationExperiment {
        DATA
        ========================================================= */
 
+    // Constant-speed interval in the same units as the observer's clock.
+    travelerDuration(observerDuration) {
+        return observerDuration / this.gamma
+    }
+
     getRelativityData() {
 
         return {
@@ -1510,8 +1515,7 @@ export default class TimeDilationExperiment {
          */
 
         const properDelta =
-            delta /
-            this.gamma
+            this.travelerDuration(delta)
 
 
         this.properTime +=
