@@ -1089,8 +1089,61 @@ export default class AtomicStructureExperiment {
             heading
         )
 
-        topbar.appendChild(
+        const actions =
+            document.createElement(
+                'div'
+            )
+
+        actions.className =
+            'awtaar-atomic-actions'
+
+        actions.style.display =
+            'flex'
+
+        actions.style.flexWrap =
+            'wrap'
+
+        actions.style.gap =
+            '8px'
+
+        this.periodicButton =
+            document.createElement(
+                'button'
+            )
+
+        this.periodicButton.type =
+            'button'
+
+        this.periodicButton.className =
+            'awtaar-atomic-back'
+
+        this.periodicButton.addEventListener(
+            'click',
+            () => {
+
+                this.hide()
+
+                if (
+                    this.parent &&
+                    typeof this.parent.openPeriodicTable ===
+                    'function'
+                ) {
+
+                    this.parent.openPeriodicTable()
+                }
+            }
+        )
+
+        actions.appendChild(
+            this.periodicButton
+        )
+
+        actions.appendChild(
             this.backButton
+        )
+
+        topbar.appendChild(
+            actions
         )
 
 
@@ -2049,6 +2102,17 @@ export default class AtomicStructureExperiment {
                 t(
                     'chemistryWorld.experiments.atomicStructure.description'
                 )
+        }
+
+
+        if (
+            this.periodicButton
+        ) {
+
+            this.periodicButton.textContent =
+                arabic
+                    ? 'إلى الجدول الدوري'
+                    : 'To the periodic table'
         }
 
 
