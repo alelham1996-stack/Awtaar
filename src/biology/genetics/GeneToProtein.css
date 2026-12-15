@@ -1163,3 +1163,36 @@
     }
 
 }
+
+.gene-stages {
+    position: absolute;
+    z-index: 6;
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: 42rem;
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    line-height: 1.6;
+    background: rgba(8, 16, 32, 0.92);
+    color: #f4f7fb;
+}
+
+.gene-stages div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.gene-stages button,
+.gene-stages p {
+    font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gene-stages,
+    .gene-stages button {
+        transition: none;
+        animation: none;
+    }
+}
