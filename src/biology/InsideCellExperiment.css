@@ -884,7 +884,9 @@
 
     .awtaar-inside-cell-experience *,
     .awtaar-inside-cell-experience *::before,
-    .awtaar-inside-cell-experience *::after {
+    .awtaar-inside-cell-experience *::after,
+    .cell-secretory,
+    .cell-secretory button {
 
         transition-duration: 0.01ms !important;
 
@@ -894,4 +896,29 @@
 
         scroll-behavior: auto !important;
     }
+}
+
+.cell-secretory {
+    position: absolute;
+    z-index: 6;
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: 40rem;
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    line-height: 1.6;
+    background: rgba(8, 16, 32, 0.92);
+    color: #f4f7fb;
+}
+
+.cell-secretory div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cell-secretory button,
+.cell-secretory p {
+    font: inherit;
 }

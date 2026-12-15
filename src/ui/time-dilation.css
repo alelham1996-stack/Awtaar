@@ -1117,3 +1117,29 @@
     }
 
 }
+
+.time-dilation-frames {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.time-dilation-frames div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.time-dilation-frames button,
+.time-dilation-frames p {
+    font: inherit;
+    line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .time-dilation-frames,
+    .time-dilation-frames button {
+        transition: none;
+        animation: none;
+    }
+}

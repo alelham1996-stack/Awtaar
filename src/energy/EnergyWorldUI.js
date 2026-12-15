@@ -12,6 +12,16 @@ import {
     getLanguage
 } from '../locales/i18n.js'
 
+import {
+    gradeMissingEnergy,
+    splitInput
+} from './energySplitModel.js'
+
+import {
+    TRANSFER_STAGES,
+    gradeTransferRole
+} from './energyTransferModel.js'
+
 
 /* =========================================================
    AWTAAR — ENERGY WORLD UI
@@ -819,6 +829,8 @@ export default class EnergyWorldUI {
             infoPanel
         )
 
+        this.appendEnergySplit(infoPanel)
+
         this.experimentUI.appendChild(
             controls
         )
@@ -1212,6 +1224,8 @@ export default class EnergyWorldUI {
         guide.appendChild(
             secondary
         )
+
+        this.appendEnergyTransfer(guide)
 
 
         /* =====================================================
@@ -1630,6 +1644,247 @@ export default class EnergyWorldUI {
             getLanguage() === 'ar'
                 ? 'الخروج من التجربة'
                 : 'Exit Experiment'
+
+        this.renderEnergyTransfer()
+    }
+
+
+    appendEnergyTransfer(guide) {
+
+        this.transferStage = 0
+        this.transferGuess = null
+
+        const panel =
+            document.createElement('section')
+
+        panel.className = 'energy-transfer'
+        panel.style.pointerEvents = 'auto'
+
+        this.transferAsk = document.createElement('p')
+        this.transferChoices = document.createElement('div')
+        this.transferResult = document.createElement('p')
+
+        panel.append(
+            this.transferAsk,
+            this.transferChoices,
+            this.transferResult
+        )
+
+        this.transferChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.transferGuess = choice
+
+            if (
+                gradeTransferRole(this.transferStage, choice) &&
+                this.transferStage < TRANSFER_STAGES.length - 1
+            ) {
+                this.transferStage += 1
+                this.transferGuess = null
+            }
+
+            this.renderEnergyTransfer()
+        })
+
+        guide.append(panel)
+    }
+
+
+    renderEnergyTransfer() {
+
+        if (!this.transferAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+        const stage = TRANSFER_STAGES[this.transferStage]
+        const labels = {
+            battery: arabic ? 'البطارية' : 'the battery',
+            wires: arabic ? 'الأسلاك' : 'the wires',
+            lamp: arabic ? 'المصباح' : 'the lamp',
+            radiation: arabic ? 'الضوء والحرارة' : 'light and heat',
+            room: arabic ? 'الغرفة' : 'the room'
+        }
+
+        const named = role =>
+            stage.blank === role && !this.transferGuess
+                ? (arabic ? '؟' : '?')
+                : labels[stage[role]]
+
+        this.transferAsk.textContent =
+            arabic
+                ? `المرحلة ${this.transferStage + 1}: المصدر ${named('source')}، والمسار ${named('path')}، والمستقبل ${named('receiver')}. ما الناقص؟`
+                : `Stage ${this.transferStage + 1}: source ${named('source')}, path ${named('path')}, receiver ${named('receiver')}. What is missing?`
+
+        const options = this.transferStage === 0
+            ? ['wires', 'room', 'battery']
+            : ['room', 'wires', 'battery']
+
+        this.transferChoices.replaceChildren()
+
+        options.forEach(id => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = labels[id]
+            this.transferChoices.append(button)
+        })
+
+        if (!this.transferGuess) {
+
+            this.transferResult.textContent =
+                arabic
+                    ? 'كل مرحلة لها مصدر ومسار ومستقبل. المرجع: OpenStax College Physics 2e، القسم 20.4.'
+                    : 'Each stage has a source, a path, and a receiver. Reference: OpenStax College Physics 2e, §20.4.'
+
+            return
+        }
+
+        const correct = gradeTransferRole(this.transferStage, this.transferGuess)
+
+        this.transferResult.textContent =
+            arabic
+                ? `${correct ? 'اكتملت المرحلتان.' : 'انظر إلى دور كل جزء.'} البطارية ترسل الطاقة عبر الأسلاك إلى المصباح، ثم يرسل المصباح الضوء والحرارة إلى الغرفة.`
+                : `${correct ? 'Both stages are complete.' : 'Look at the role of each part.'} The battery sends energy through the wires to the lamp, then the lamp sends light and heat into the room.`
+    }
+
+
+    /* =========================================================
+       ENERGY SPLIT
+       ========================================================= */
+
+    appendEnergySplit(infoPanel) {
+
+        this.energySplitGuess = null
+
+        const panel =
+            document.createElement('section')
+
+        panel.className = 'energy-split'
+        panel.style.pointerEvents = 'auto'
+
+        this.energySplitAsk =
+            document.createElement('p')
+
+        this.energySplitBars =
+            document.createElement('div')
+
+        this.energySplitChoices =
+            document.createElement('div')
+
+        this.energySplitResult =
+            document.createElement('p')
+
+        panel.append(
+            this.energySplitAsk,
+            this.energySplitBars,
+            this.energySplitChoices,
+            this.energySplitResult
+        )
+
+        this.energySplitChoices.addEventListener(
+            'click',
+            event => {
+
+                const choice =
+                    event.target?.dataset?.choice
+
+                if (!choice) {
+                    return
+                }
+
+                this.energySplitGuess = choice
+                this.renderEnergySplit()
+            }
+        )
+
+        infoPanel.append(panel)
+    }
+
+
+    renderEnergySplit() {
+
+        if (!this.energySplitAsk) {
+            return
+        }
+
+        const input =
+            this.energyConversionExperiment?.inputEnergy ?? 100
+
+        const fraction =
+            this.energyConversionExperiment?.conversionEfficiency ?? 0.82
+
+        const split =
+            splitInput(input, fraction)
+
+        const arabic =
+            getLanguage() !== 'en'
+
+        this.energySplitAsk.textContent =
+            arabic
+                ? `الدخل ${input.toFixed(0)} وحدة، والمفيد ${split.useful.toFixed(0)}. أين يذهب الباقي في هذا الرسم؟`
+                : `The input is ${input.toFixed(0)} units, and the useful output is ${split.useful.toFixed(0)}. Where does the rest go in this diagram?`
+
+        this.energySplitBars.replaceChildren()
+
+        ;[
+            ['useful', arabic ? 'مفيد' : 'Useful', split.useful],
+            ['heat', arabic ? 'حرارة' : 'Heat', this.energySplitGuess ? split.heat : 0]
+        ].forEach(([id, label, amount]) => {
+
+            const row =
+                document.createElement('div')
+
+            const name =
+                document.createElement('span')
+
+            name.textContent =
+                this.energySplitGuess || id === 'useful'
+                    ? `${label} ${amount.toFixed(0)}`
+                    : label
+
+            const bar =
+                document.createElement('span')
+
+            bar.className = `energy-split-bar is-${id}`
+            bar.style.width = `${input > 0 ? (amount / input) * 100 : 0}%`
+
+            row.append(name, bar)
+            this.energySplitBars.append(row)
+        })
+
+        this.energySplitChoices.replaceChildren()
+
+        ;[
+            ['heat', arabic ? 'يتحول إلى حرارة' : 'It becomes heat'],
+            ['stored', arabic ? 'يُختزن كله' : 'It is all stored'],
+            ['vanishes', arabic ? 'يختفي' : 'It vanishes']
+        ].forEach(([id, label]) => {
+
+            const button =
+                document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.energySplitChoices.append(button)
+        })
+
+        this.energySplitResult.textContent =
+            !this.energySplitGuess
+                ? (arabic
+                    ? 'شريط الحرارة يظهر بعد التوقع. المرجع: OpenStax College Physics 2e، القسم 7.6.'
+                    : 'The heat bar appears after the prediction. Reference: OpenStax College Physics 2e, §7.6.')
+                : (arabic
+                    ? `${gradeMissingEnergy(this.energySplitGuess) ? 'صحيح.' : 'الطاقة لا تختفي في هذا النموذج.'} المفيد ${split.useful.toFixed(0)} والحرارة ${split.heat.toFixed(0)}، ومجموعهما يساوي الدخل ${input.toFixed(0)}.`
+                    : `${gradeMissingEnergy(this.energySplitGuess) ? 'Right.' : 'Energy does not vanish in this accounting.'} Useful ${split.useful.toFixed(0)} and heat ${split.heat.toFixed(0)} add back to the input ${input.toFixed(0)}.`)
     }
 
 
@@ -1906,6 +2161,8 @@ export default class EnergyWorldUI {
                     'Exit Experiment'
                 )
         }
+
+        this.renderEnergySplit()
 
 
         /* =====================================================

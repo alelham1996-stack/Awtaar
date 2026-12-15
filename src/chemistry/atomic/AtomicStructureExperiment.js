@@ -24,6 +24,12 @@ import {
     getLanguage
 } from '../../locales/i18n.js'
 
+import {
+    CARBON_12,
+    gradeNeutronDelta,
+    neutronDelta
+} from '../periodic/periodicModel.js'
+
 
 export default class AtomicStructureExperiment {
 
@@ -1089,8 +1095,61 @@ export default class AtomicStructureExperiment {
             heading
         )
 
-        topbar.appendChild(
+        const actions =
+            document.createElement(
+                'div'
+            )
+
+        actions.className =
+            'awtaar-atomic-actions'
+
+        actions.style.display =
+            'flex'
+
+        actions.style.flexWrap =
+            'wrap'
+
+        actions.style.gap =
+            '8px'
+
+        this.periodicButton =
+            document.createElement(
+                'button'
+            )
+
+        this.periodicButton.type =
+            'button'
+
+        this.periodicButton.className =
+            'awtaar-atomic-back'
+
+        this.periodicButton.addEventListener(
+            'click',
+            () => {
+
+                this.hide()
+
+                if (
+                    this.parent &&
+                    typeof this.parent.openPeriodicTable ===
+                    'function'
+                ) {
+
+                    this.parent.openPeriodicTable()
+                }
+            }
+        )
+
+        actions.appendChild(
+            this.periodicButton
+        )
+
+        actions.appendChild(
             this.backButton
+        )
+
+        topbar.appendChild(
+            actions
         )
 
 
@@ -1282,6 +1341,8 @@ export default class AtomicStructureExperiment {
         this.ui.appendChild(
             controls
         )
+
+        this.appendNeutronDelta()
 
         this.container.appendChild(
             this.ui
@@ -2053,6 +2114,17 @@ export default class AtomicStructureExperiment {
 
 
         if (
+            this.periodicButton
+        ) {
+
+            this.periodicButton.textContent =
+                arabic
+                    ? 'إلى الجدول الدوري'
+                    : 'To the periodic table'
+        }
+
+
+        if (
             this.backButton
         ) {
 
@@ -2158,6 +2230,86 @@ export default class AtomicStructureExperiment {
 
             this.setDefaultInfo()
         }
+
+        this.renderNeutronDelta()
+    }
+
+
+    appendNeutronDelta() {
+
+        this.neutronGuess = null
+        this.neutronCase = neutronDelta(CARBON_12)
+
+        const panel = document.createElement('section')
+
+        panel.className = 'awtaar-atomic-neutron'
+        panel.style.pointerEvents = 'auto'
+
+        this.neutronAsk = document.createElement('p')
+        this.neutronChoices = document.createElement('div')
+        this.neutronResult = document.createElement('p')
+
+        panel.append(this.neutronAsk, this.neutronChoices, this.neutronResult)
+
+        this.neutronChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.neutronGuess = choice
+            this.renderNeutronDelta()
+        })
+
+        this.ui.append(panel)
+    }
+
+
+    renderNeutronDelta() {
+
+        if (!this.neutronAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+        const delta = this.neutronCase
+
+        this.neutronAsk.textContent = arabic
+            ? 'الكربون-12 فيه 6 بروتونات و6 نيوترونات و6 إلكترونات. إذا أُضيف نيوترون واحد، ماذا يتغيّر وماذا يبقى؟'
+            : 'Carbon-12 has 6 protons, 6 neutrons, and 6 electrons. If one neutron is added, what changes and what stays?'
+
+        this.neutronChoices.replaceChildren()
+
+        ;[
+            ['mass-only', arabic ? 'العدد الكتلي يزيد، والعنصر والشحنة يبقيان' : 'The mass number rises; the element and charge stay'],
+            ['new-element', arabic ? 'يصبح عنصرًا آخر' : 'It becomes another element'],
+            ['charge', arabic ? 'الشحنة تتغيّر' : 'The charge changes']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.neutronChoices.append(button)
+        })
+
+        if (!this.neutronGuess) {
+
+            this.neutronResult.textContent = arabic
+                ? 'الأرقام تظهر بعد التوقع. الحلقات رسم لمستويات الطاقة وليست مسارات. المرجع: OpenStax Chemistry 2e، القسم 2.3.'
+                : 'The numbers appear after the prediction. The rings are a drawing of energy levels, not trajectories. Reference: OpenStax Chemistry 2e, §2.3.'
+
+            return
+        }
+
+        const correct = gradeNeutronDelta(this.neutronGuess)
+
+        this.neutronResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'البروتونات هي التي تثبت العنصر.'} بقي ${delta.symbol}، والعدد الكتلي صار ${delta.massAfter} بدل ${delta.massBefore}، والشحنة بقيت كما هي لأن الإلكترونات لم تتغيّر.`
+            : `${correct ? 'Right.' : 'The proton count fixes the element.'} It stays ${delta.symbol}, the mass number becomes ${delta.massAfter} instead of ${delta.massBefore}, and the charge stays because the electrons did not change.`
     }
 
 

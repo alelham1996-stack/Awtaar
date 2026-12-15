@@ -11,6 +11,11 @@ import {
     getLanguage
 } from '../locales/i18n.js';
 
+import {
+    gradeAlignment,
+    imageClass
+} from './lensingModel.js';
+
 
 /* =========================================================
    GRAVITATIONAL LENSING EXPERIMENT
@@ -309,6 +314,8 @@ export default class GravitationalLensingExperiment {
         document.body.appendChild(
             this.root
         );
+
+        this.appendAlignment();
 
 
         this.canvasContainer =
@@ -2416,7 +2423,91 @@ export default class GravitationalLensingExperiment {
 
 
         this.updateInformation();
+        this.renderAlignment();
 
+    }
+
+
+    appendAlignment() {
+
+        this.alignmentGuess = null;
+
+        const panel = document.createElement('section');
+
+        panel.className = 'lensing-alignment';
+        panel.style.pointerEvents = 'auto';
+
+        this.alignmentAsk = document.createElement('p');
+        this.alignmentChoices = document.createElement('div');
+        this.alignmentResult = document.createElement('p');
+
+        panel.append(
+            this.alignmentAsk,
+            this.alignmentChoices,
+            this.alignmentResult
+        );
+
+        this.alignmentChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice;
+
+            if (!choice) {
+                return;
+            }
+
+            this.alignmentGuess = choice;
+            this.renderAlignment();
+        });
+
+        this.root.append(panel);
+        this.renderAlignment();
+    }
+
+
+    renderAlignment() {
+
+        if (!this.alignmentAsk) {
+            return;
+        }
+
+        const arabic = getLanguage() !== 'en';
+        const aligned = imageClass(0);
+        const offset = imageClass(0.2);
+
+        this.alignmentAsk.textContent = arabic
+            ? 'حُرّك المصدر حتى صار خلف العدسة تمامًا، على خط الراصد. أي شكل تتوقع؟'
+            : 'The source is moved until it sits directly behind the lens, on the observer’s line. Which shape do you expect?';
+
+        this.alignmentChoices.replaceChildren();
+
+        [
+            ['ring', arabic ? 'حلقة' : 'A ring'],
+            ['arcs', arabic ? 'أقواس منفصلة' : 'Separate arcs'],
+            ['weak', arabic ? 'صورة واحدة ضعيفة التشوه' : 'One weakly distorted image']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.dataset.choice = id;
+            button.textContent = label;
+            this.alignmentChoices.append(button);
+        });
+
+        if (!this.alignmentGuess) {
+
+            this.alignmentResult.textContent = arabic
+                ? 'الربط بين المحاذاة والشكل يظهر بعد التوقع. انحناء الضوء: OpenStax Astronomy 2e، القسم 24.3.'
+                : 'The link from alignment to shape appears after the prediction. Light bending: OpenStax Astronomy 2e, §24.3.';
+
+            return;
+        }
+
+        const correct = gradeAlignment(this.alignmentGuess) && aligned === 'ring';
+
+        this.alignmentResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'المحاذاة التامة تعطي حلقة.'} الإزاحة 0 تعطي حلقة، والإزاحة 0.2 تعطي ${offset === 'arcs' ? 'أقواسًا' : offset}. كلما ابتعد المصدر عن الخط ضعفت الصورة.`
+            : `${correct ? 'Right.' : 'Perfect alignment gives a ring.'} Offset 0 gives ${aligned}, and offset 0.2 gives ${offset}. Farther from the line, the image grows weaker.`;
     }
 
 

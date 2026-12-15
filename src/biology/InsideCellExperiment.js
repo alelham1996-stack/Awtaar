@@ -28,6 +28,8 @@ import {
     getLanguage
 } from '../locales/i18n.js'
 
+import { gradeSecretory } from './secretoryModel.js'
+
 
 export default class InsideCellExperiment {
 
@@ -1693,6 +1695,8 @@ export default class InsideCellExperiment {
             this.uiRoot
         )
 
+        this.appendSecretoryPath()
+
 
         this.injectStyles()
 
@@ -2053,6 +2057,85 @@ export default class InsideCellExperiment {
                     info.description
             }
         }
+
+        this.renderSecretoryPath()
+    }
+
+
+    appendSecretoryPath() {
+
+        this.secretoryGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'cell-secretory'
+        panel.style.pointerEvents = 'auto'
+
+        this.secretoryAsk = document.createElement('p')
+        this.secretoryChoices = document.createElement('div')
+        this.secretoryResult = document.createElement('p')
+
+        panel.append(this.secretoryAsk, this.secretoryChoices, this.secretoryResult)
+
+        this.secretoryChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.secretoryGuess = choice
+            this.renderSecretoryPath()
+        })
+
+        this.uiRoot.append(panel)
+        this.renderSecretoryPath()
+    }
+
+
+    renderSecretoryPath() {
+
+        if (!this.secretoryAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+
+        this.secretoryAsk.textContent = arabic
+            ? 'بروتين مُفرَز. أي طريق يتبعه داخل الخلية حقيقية النواة؟'
+            : 'A secreted protein. Which path does it follow in a eukaryotic cell?'
+
+        this.secretoryChoices.replaceChildren()
+
+        ;[
+            ['er-golgi-membrane', arabic ? 'شبكة إندوبلازمية خشنة، ثم غولجي، ثم غشاء' : 'Rough ER, then Golgi, then the membrane'],
+            ['golgi-first', arabic ? 'غولجي أولًا ثم الشبكة' : 'Golgi first, then the ER'],
+            ['nucleus-only', arabic ? 'يبقى في النواة' : 'It stays in the nucleus']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.secretoryChoices.append(button)
+        })
+
+        if (!this.secretoryGuess) {
+
+            this.secretoryResult.textContent = arabic
+                ? 'الطريق يظهر بعد الاختيار. المرجع: OpenStax Biology 2e، القسم 4.4.'
+                : 'The path appears after the choice. Reference: OpenStax Biology 2e, §4.4.'
+
+            return
+        }
+
+        const correct = gradeSecretory(this.secretoryGuess)
+
+        this.secretoryResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'البروتين يُصنع على الشبكة الخشنة.'} الشبكة الإندوبلازمية الخشنة، ثم جهاز غولجي، ثم حويصلة، ثم الغشاء البلازمي.`
+            : `${correct ? 'Right.' : 'The protein is made on the rough ER.'} Rough endoplasmic reticulum, then the Golgi apparatus, then a vesicle, then the plasma membrane.`
     }
 
 

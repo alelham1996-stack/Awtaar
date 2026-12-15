@@ -1062,8 +1062,34 @@
     .awtaar-chemical-bonds-experiment,
     .awtaar-bond-button,
     .awtaar-bonds-back,
-    .awtaar-bonds-reset {
+    .awtaar-bonds-reset,
+    .awtaar-bond-contrast,
+    .awtaar-bond-contrast button {
 
         transition: none !important;
+        animation: none !important;
     }
+}
+
+.awtaar-bond-contrast {
+    position: absolute;
+    z-index: 4;
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: 36rem;
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    line-height: 1.6;
+}
+
+.awtaar-bond-contrast div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.awtaar-bond-contrast button,
+.awtaar-bond-contrast p {
+    font: inherit;
 }

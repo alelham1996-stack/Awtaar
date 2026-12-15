@@ -57,6 +57,9 @@ import NewtonLawsExperiment
 import CollisionExperiment
     from './CollisionExperiment.js'
 
+import PendulumExperiment
+    from './pendulum/PendulumExperiment.js'
+
 
 /* =========================================================
    LANGUAGE
@@ -176,6 +179,12 @@ export default class MechanicsWorldUI {
         this.collisionExperiment =
             new CollisionExperiment(
                 null,
+                this
+            )
+
+
+        this.pendulumExperiment =
+            new PendulumExperiment(
                 this
             )
 
@@ -561,6 +570,40 @@ export default class MechanicsWorldUI {
         )
 
 
+        this.pendulumCard =
+            this.createExperimentCard({
+
+                type:
+                    'pendulum',
+
+                icon:
+                    '⏳',
+
+                title:
+                    this.tx(
+                        'mechanicsWorld.pendulum.title',
+                        'البندول في عوالم مختلفة',
+                        'A pendulum in different worlds'
+                    ),
+
+                description:
+                    this.tx(
+                        'mechanicsWorld.pendulum.description',
+                        'غيّر الطول أو الجاذبية أو الكتلة، وقس زمن الدورة.',
+                        'Change length, gravity, or mass, and measure the period.'
+                    ),
+
+                available:
+                    true
+
+            })
+
+
+        this.experiments.appendChild(
+            this.pendulumCard
+        )
+
+
         /* =====================================================
            HINT
            ===================================================== */
@@ -875,6 +918,26 @@ export default class MechanicsWorldUI {
         }
 
 
+        if (
+            options.available &&
+            options.type === 'pendulum'
+        ) {
+
+            card.addEventListener(
+                'click',
+                event => {
+
+                    event.preventDefault()
+
+                    event.stopPropagation()
+
+                    this.openPendulum()
+
+                }
+            )
+        }
+
+
         return card
     }
 
@@ -1003,6 +1066,66 @@ export default class MechanicsWorldUI {
                         'mechanicsWorld.collision.description',
                         'اكتشف ماذا يحدث للزخم والطاقة عند التصادم.',
                         'Discover what happens to momentum and energy when objects collide.'
+                    )
+            }
+
+
+            if (
+                arrow
+            ) {
+
+                arrow.textContent =
+                    language === 'en'
+                        ? '→'
+                        : '←'
+            }
+        }
+
+
+        if (
+            this.pendulumCard
+        ) {
+
+            const title =
+                this.pendulumCard.querySelector(
+                    '.mechanics-experiment-title'
+                )
+
+
+            const description =
+                this.pendulumCard.querySelector(
+                    '.mechanics-experiment-description'
+                )
+
+
+            const arrow =
+                this.pendulumCard.querySelector(
+                    '.mechanics-experiment-arrow'
+                )
+
+
+            if (
+                title
+            ) {
+
+                title.textContent =
+                    this.tx(
+                        'mechanicsWorld.pendulum.title',
+                        'البندول في عوالم مختلفة',
+                        'A pendulum in different worlds'
+                    )
+            }
+
+
+            if (
+                description
+            ) {
+
+                description.textContent =
+                    this.tx(
+                        'mechanicsWorld.pendulum.description',
+                        'غيّر الطول أو الجاذبية أو الكتلة، وقس زمن الدورة.',
+                        'Change length, gravity, or mass, and measure the period.'
                     )
             }
 
@@ -1170,6 +1293,29 @@ export default class MechanicsWorldUI {
 
                 console.warn(
                     '⚠️ Mechanics: Collision language update failed.',
+                    error
+                )
+            }
+        }
+
+
+        if (
+            this.pendulumExperiment &&
+            typeof this.pendulumExperiment.updateLanguage ===
+            'function'
+        ) {
+
+            try {
+
+                this.pendulumExperiment
+                    .updateLanguage()
+
+            } catch (
+                error
+            ) {
+
+                console.warn(
+                    '⚠️ Mechanics: Pendulum language update failed.',
                     error
                 )
             }
@@ -1717,6 +1863,40 @@ export default class MechanicsWorldUI {
 
 
     /* =========================================================
+       OPEN PENDULUM
+
+       DOM experiment. It does not need the Three.js scene.
+       ========================================================= */
+
+    openPendulum() {
+
+        if (
+            this.isExperimentOpen ||
+            !this.pendulumExperiment
+        ) {
+
+            return
+        }
+
+
+        this.isExperimentOpen =
+            true
+
+
+        this.activeExperiment =
+            'pendulum'
+
+
+        this.hide()
+
+        this.enterExperimentMode()
+
+
+        this.pendulumExperiment.show()
+    }
+
+
+    /* =========================================================
        ENTER EXPERIMENT MODE
        ========================================================= */
 
@@ -2214,6 +2394,42 @@ export default class MechanicsWorldUI {
 
 
         if (
+            this.activeExperiment ===
+            'pendulum'
+        ) {
+
+            if (
+                this.pendulumExperiment &&
+                typeof this.pendulumExperiment.hide ===
+                'function'
+            ) {
+
+                this.pendulumExperiment.hide()
+            }
+
+
+            this.exitExperimentMode()
+
+
+            this.isExperimentOpen =
+                false
+
+
+            this.activeExperiment =
+                null
+
+
+            this.isTransitioning =
+                false
+
+
+            this.show()
+
+            return
+        }
+
+
+        if (
             this.isTransitioning
         ) {
 
@@ -2508,6 +2724,24 @@ export default class MechanicsWorldUI {
 
             return
         }
+
+
+        if (
+            this.activeExperiment ===
+            'pendulum'
+        ) {
+
+            if (
+                this.pendulumExperiment &&
+                typeof this.pendulumExperiment.update ===
+                'function'
+            ) {
+
+                this.pendulumExperiment.update(
+                    delta
+                )
+            }
+        }
     }
 
 
@@ -2651,6 +2885,19 @@ export default class MechanicsWorldUI {
 
 
             this.collisionExperiment =
+                null
+        }
+
+
+        if (
+            this.pendulumExperiment &&
+            typeof this.pendulumExperiment.destroy ===
+            'function'
+        ) {
+
+            this.pendulumExperiment.destroy()
+
+            this.pendulumExperiment =
                 null
         }
 

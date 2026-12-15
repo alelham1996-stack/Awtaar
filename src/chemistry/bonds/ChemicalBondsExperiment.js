@@ -43,6 +43,8 @@ import {
     getLanguage
 } from '../../locales/i18n.js'
 
+import { gradeBondContrast } from './bondModel.js'
+
 
 export default class ChemicalBondsExperiment {
 
@@ -693,6 +695,8 @@ export default class ChemicalBondsExperiment {
             this.hint
         )
 
+        this.appendBondContrast()
+
 
         /* -------------------------------------------------
            RESET
@@ -920,6 +924,83 @@ export default class ChemicalBondsExperiment {
 
 
         this.updateInfo()
+        this.renderBondContrast()
+    }
+
+
+    appendBondContrast() {
+
+        this.bondGuess = null
+
+        const panel = document.createElement('section')
+
+        panel.className = 'awtaar-bond-contrast'
+        panel.style.pointerEvents = 'auto'
+
+        this.bondAsk = document.createElement('p')
+        this.bondChoices = document.createElement('div')
+        this.bondResult = document.createElement('p')
+
+        panel.append(this.bondAsk, this.bondChoices, this.bondResult)
+
+        this.bondChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            this.bondGuess = choice
+            this.renderBondContrast()
+        })
+
+        this.container.append(panel)
+    }
+
+
+    renderBondContrast() {
+
+        if (!this.bondAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+
+        this.bondAsk.textContent = arabic
+            ? 'قارن H₂ وNaCl في هذا النموذج: ماذا يفعل الإلكترون؟'
+            : 'Compare H₂ and NaCl in this model: what does the electron do?'
+
+        this.bondChoices.replaceChildren()
+
+        ;[
+            ['share-versus-transfer', arabic ? 'اشتراك في H₂ وانتقال في NaCl' : 'Sharing in H₂ and transfer in NaCl'],
+            ['same-picture', arabic ? 'الصورة نفسها في الاثنين' : 'The same picture in both'],
+            ['orbitals', arabic ? 'الرسم هو المدار الجزيئي حرفيًا' : 'The drawing is the molecular orbital itself']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.bondChoices.append(button)
+        })
+
+        if (!this.bondGuess) {
+
+            this.bondResult.textContent = arabic
+                ? 'حدّ الرسم يظهر بعد المقارنة. المرجع: OpenStax Chemistry 2e، القسم 7.1 والقسم 7.2.'
+                : 'The drawing’s limit appears after the comparison. Reference: OpenStax Chemistry 2e, §7.1 and §7.2.'
+
+            return
+        }
+
+        const correct = gradeBondContrast(this.bondGuess)
+
+        this.bondResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'الفرق هو الاشتراك مقابل الانتقال.'} H₂ زوج مشترك، وNaCl انتقال ثم تجاذب بين الأيونات. الرسم ليس كثافة احتمال ولا مدارًا جزيئيًا.`
+            : `${correct ? 'Right.' : 'The contrast is sharing versus transfer.'} H₂ is a shared pair, and NaCl is a transfer followed by attraction between the ions. The drawing is not a probability density or a molecular orbital.`
     }
 
 

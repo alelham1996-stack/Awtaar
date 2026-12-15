@@ -19,6 +19,8 @@ import * as THREE from 'three'
 import './DNAExperiment.css'
 import { t, getLanguage } from '../../locales/i18n.js'
 
+import { gradeViewSwitch } from './dnaModel.js'
+
 
 /* =========================================================
    DNA EXPERIMENT
@@ -807,12 +809,98 @@ export default class DNAExperiment {
         document.body.appendChild(
             this.container
         )
+
+        this.appendDnaViews()
     }
 
 
     /* =====================================================
        LANGUAGE
        ===================================================== */
+
+    appendDnaViews() {
+
+        this.dnaGuess = null
+        this.dnaView = 'helix'
+
+        const panel = document.createElement('section')
+
+        panel.className = 'dna-views'
+        panel.style.pointerEvents = 'auto'
+
+        this.dnaAsk = document.createElement('p')
+        this.dnaChoices = document.createElement('div')
+        this.dnaResult = document.createElement('p')
+
+        panel.append(this.dnaAsk, this.dnaChoices, this.dnaResult)
+
+        this.dnaChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice
+
+            if (!choice) {
+                return
+            }
+
+            if (choice === 'show-pairs') {
+                this.dnaView = 'pairs'
+                this.renderDnaViews()
+                return
+            }
+
+            this.dnaGuess = choice
+            this.renderDnaViews()
+        })
+
+        this.container.append(panel)
+        this.renderDnaViews()
+    }
+
+
+    renderDnaViews() {
+
+        if (!this.dnaAsk) {
+            return
+        }
+
+        const arabic = getLanguage() !== 'en'
+
+        this.dnaAsk.textContent = arabic
+            ? `العرض الآن ${this.dnaView === 'helix' ? 'اللولب المزدوج' : 'أزواج القواعد المبسطة'}. ماذا يخفي عرض الأزواج؟`
+            : `The view is now ${this.dnaView === 'helix' ? 'the double helix' : 'the simplified base pairs'}. What does the pair view hide?`
+
+        this.dnaChoices.replaceChildren()
+
+        ;[
+            ['show-pairs', arabic ? 'بدّل إلى أزواج القواعد' : 'Switch to the base pairs'],
+            ['pairs-hide-twist', arabic ? 'يخفي التواء العمود الفقري' : 'It hides the backbone twist'],
+            ['same-picture', arabic ? 'لا يخفي شيئًا' : 'It hides nothing']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button')
+
+            button.type = 'button'
+            button.dataset.choice = id
+            button.textContent = label
+            this.dnaChoices.append(button)
+        })
+
+        if (!this.dnaGuess) {
+
+            this.dnaResult.textContent = arabic
+                ? 'الجواب يظهر بعد التبديل والسؤال. A مع T وC مع G في العرضين. المرجع: OpenStax Biology 2e، القسم 3.5.'
+                : 'The answer appears after the switch and the question. A pairs with T and C with G in both views. Reference: OpenStax Biology 2e, §3.5.'
+
+            return
+        }
+
+        const correct = gradeViewSwitch(this.dnaGuess)
+
+        this.dnaResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'عرض الأزواج تبسيط.'} اللولب يُظهر التواء العمود السكري الفوسفاتي. بطاقة الأزواج تُظهر A-T وC-G وتخفي هذا الالتواء. الجزيء واحد.`
+            : `${correct ? 'Right.' : 'The pair card is a simplification.'} The helix shows the sugar-phosphate twist. The pair card shows A-T and C-G and hides that twist. It is the same molecule.`
+    }
+
 
     updateLanguage() {
 
@@ -840,6 +928,8 @@ export default class DNAExperiment {
             isArabic
                 ? 'rtl'
                 : 'ltr'
+
+        this.renderDnaViews()
 
 
         this.container.style.direction =

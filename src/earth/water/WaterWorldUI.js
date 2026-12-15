@@ -8,6 +8,7 @@ import { t, getLanguage } from '../../locales/i18n.js';
 
 import WaterCycleExperiment from './WaterCycleExperiment.js';
 import SurfaceTensionExperiment from './SurfaceTensionExperiment.js';
+import WaterStatesExperiment from './WaterStatesExperiment.js';
 
 
 export default class WaterWorldUI {
@@ -202,7 +203,7 @@ export default class WaterWorldUI {
                 descriptionKey:
                     'waterWorld.experiments.waterStates.description',
 
-                available: false
+                available: true
             },
 
 
@@ -912,6 +913,20 @@ export default class WaterWorldUI {
             /* =================================================
                WATER CYCLE
                ================================================= */
+
+            case 'waterStates': {
+
+                this.hide();
+
+                if (!this.waterStatesExperiment) {
+                    this.waterStatesExperiment = new WaterStatesExperiment(this);
+                }
+
+                this.waterStatesExperiment.show();
+
+                break;
+            }
+
 
             case 'waterCycle': {
 

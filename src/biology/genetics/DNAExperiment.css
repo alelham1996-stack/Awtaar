@@ -786,3 +786,36 @@
     }
 
 }
+
+.dna-views {
+    position: absolute;
+    z-index: 6;
+    inset-inline: 16px;
+    bottom: 16px;
+    max-width: 40rem;
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    line-height: 1.6;
+    background: rgba(8, 16, 32, 0.92);
+    color: #f4f7fb;
+}
+
+.dna-views div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dna-views button,
+.dna-views p {
+    font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dna-views,
+    .dna-views button {
+        transition: none;
+        animation: none;
+    }
+}

@@ -6,6 +6,7 @@ import './astronomy-world.css';
 
 import StellarWorldUI from './StellarWorldUI.js';
 import CosmicWorldUI from './CosmicWorldUI.js';
+import MoonPhasesExperiment from './MoonPhasesExperiment.js';
 
 import { t, getLanguage } from '../locales/i18n.js';
 
@@ -185,7 +186,7 @@ export default class AstronomyWorldUI {
                 translationKey:
                     'astronomyWorld.moons',
 
-                available: false
+                available: true
             },
 
 
@@ -681,6 +682,13 @@ export default class AstronomyWorldUI {
                 break;
 
 
+            case 'moons':
+
+                this.enterMoonPhases();
+
+                break;
+
+
             default:
 
                 break;
@@ -723,6 +731,19 @@ export default class AstronomyWorldUI {
     /* =========================================================
        ENTER COSMIC WORLD
        ========================================================= */
+
+    enterMoonPhases() {
+
+        this.clearTransition();
+        this.hide();
+
+        if (!this.moonPhasesExperiment) {
+            this.moonPhasesExperiment = new MoonPhasesExperiment(this);
+        }
+
+        this.moonPhasesExperiment.show();
+    }
+
 
     enterCosmicWorld() {
 

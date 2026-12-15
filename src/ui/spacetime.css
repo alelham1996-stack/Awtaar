@@ -1500,20 +1500,6 @@
 
     .spacetime-note {
 
-        top:
-            610px;
-
-        width:
-            calc(
-                100vw - 36px
-            );
-
-        right:
-            18px;
-
-    }
-
-
     #awtaar-spacetime[dir="ltr"]
     .spacetime-note {
 
@@ -1522,4 +1508,30 @@
 
     }
 
+}
+
+.spacetime-sheet {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.spacetime-sheet div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.spacetime-sheet button,
+.spacetime-sheet p {
+    font: inherit;
+    line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spacetime-sheet,
+    .spacetime-sheet button {
+        transition: none;
+        animation: none;
+    }
 }

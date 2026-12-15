@@ -1,0 +1,36 @@
+.mangrove-web {
+    position: fixed;
+    inset: 0;
+    z-index: 2600;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 24px;
+    background: #071018;
+    color: #f4f7fb;
+    line-height: 1.7;
+}
+
+.mangrove-web[hidden] {
+    display: none;
+}
+
+.mangrove-web div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mangrove-web button,
+.mangrove-web h2,
+.mangrove-web p {
+    font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mangrove-web,
+    .mangrove-web button {
+        transition: none;
+        animation: none;
+    }
+}

@@ -6,6 +6,8 @@ import './RockCycle.css';
 
 import { t, getLanguage } from '../../locales/i18n.js';
 
+import { gradeSharedRock } from './rockCycleModel.js';
+
 export default class RockCycleUI {
 
     constructor(geologyWorldUI, experiment) {
@@ -335,6 +337,8 @@ export default class RockCycleUI {
         document.body.appendChild(
             this.container
         );
+
+        this.appendSharedRock();
     }
 
 
@@ -451,6 +455,84 @@ export default class RockCycleUI {
 
 
         this.updateStage();
+        this.renderSharedRock();
+    }
+
+
+    appendSharedRock() {
+
+        this.rockGuess = null;
+
+        const panel = document.createElement('section');
+
+        panel.className = 'rock-shared';
+        panel.style.pointerEvents = 'auto';
+
+        this.rockAsk = document.createElement('p');
+        this.rockChoices = document.createElement('div');
+        this.rockResult = document.createElement('p');
+
+        panel.append(this.rockAsk, this.rockChoices, this.rockResult);
+
+        this.rockChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice;
+
+            if (!choice) {
+                return;
+            }
+
+            this.rockGuess = choice;
+            this.renderSharedRock();
+        });
+
+        this.container.append(panel);
+        this.renderSharedRock();
+    }
+
+
+    renderSharedRock() {
+
+        if (!this.rockAsk) {
+            return;
+        }
+
+        const arabic = getLanguage() !== 'en';
+
+        this.rockAsk.textContent = arabic
+            ? 'مساران: غرانيت يتجوّى، وشِست يتجوّى. هل يمكن أن ينتهيا بالصخور الرسوبية نفسها؟'
+            : 'Two paths: granite weathers, and schist weathers. Can they end as the same sedimentary rock?';
+
+        this.rockChoices.replaceChildren();
+
+        [
+            ['same-sandstone', arabic ? 'نعم، كلاهما يمكن أن يصبح حجرًا رمليًا' : 'Yes, both can become sandstone'],
+            ['must-differ', arabic ? 'لا، كل صخر أب يعطي صخرًا مختلفًا' : 'No, each parent gives a different rock'],
+            ['magma-only', arabic ? 'فقط إذا ذابا أولًا' : 'Only if they melt first']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.dataset.choice = id;
+            button.textContent = label;
+            this.rockChoices.append(button);
+        });
+
+        if (!this.rockGuess) {
+
+            this.rockResult.textContent = arabic
+                ? 'المساران يظهران بعد الاختيار. المرجع: National Geographic Education، دورة الصخور.'
+                : 'Both paths appear after the choice. Reference: National Geographic Education, The rock cycle.';
+
+            return;
+        }
+
+        const correct = gradeSharedRock(this.rockGuess);
+
+        this.rockResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'التجوية تصنع رواسب قبل أن تسمي الصخر الجديد.'} الغرانيت → رواسب → حجر رملي. الشست → رواسب → حجر رملي. الصخر النهائي واحد والمساران مختلفان.`
+            : `${correct ? 'Right.' : 'Weathering makes sediment before the new rock is named.'} Granite → sediment → sandstone. Schist → sediment → sandstone. The ending rock is the same and the paths differ.`;
     }
 
 

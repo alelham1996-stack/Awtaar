@@ -10,6 +10,8 @@ import {
     getLanguage
 } from '../locales/i18n.js';
 
+import { gradeCollapseOrder } from './starBirthModel.js';
+
 
 /* =========================================================
    STAR BIRTH EXPERIMENT
@@ -218,6 +220,8 @@ export default class StarBirthExperiment {
         document.body.appendChild(
             this.root
         );
+
+        this.appendCollapseOrder();
 
 
         this.canvasContainer =
@@ -1867,6 +1871,84 @@ export default class StarBirthExperiment {
 
 
         this.updateInformation();
+        this.renderCollapseOrder();
+    }
+
+
+    appendCollapseOrder() {
+
+        this.collapseGuess = null;
+
+        const panel = document.createElement('section');
+
+        panel.className = 'star-birth-order';
+        panel.style.pointerEvents = 'auto';
+
+        this.collapseAsk = document.createElement('p');
+        this.collapseChoices = document.createElement('div');
+        this.collapseResult = document.createElement('p');
+
+        panel.append(this.collapseAsk, this.collapseChoices, this.collapseResult);
+
+        this.collapseChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice;
+
+            if (!choice) {
+                return;
+            }
+
+            this.collapseGuess = choice;
+            this.renderCollapseOrder();
+        });
+
+        this.root.append(panel);
+        this.renderCollapseOrder();
+    }
+
+
+    renderCollapseOrder() {
+
+        if (!this.collapseAsk) {
+            return;
+        }
+
+        const arabic = getLanguage() !== 'en';
+
+        this.collapseAsk.textContent = arabic
+            ? 'رتّب الانهيار حتى يبدأ الاندماج. أي ترتيب يبرر وصول اللب إلى الاندماج؟'
+            : 'Order the collapse until fusion starts. Which order justifies fusion in the core?';
+
+        this.collapseChoices.replaceChildren();
+
+        [
+            ['cloud-collapse-protostar-fusion', arabic ? 'سحابة، ثم انهيار، ثم نجم أوّلي، ثم اندماج' : 'Cloud, collapse, protostar, then fusion'],
+            ['fusion-first', arabic ? 'الاندماج أولًا ثم السحابة' : 'Fusion first, then the cloud'],
+            ['protostar-cloud', arabic ? 'نجم أوّلي ثم سحابة' : 'Protostar, then the cloud']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.dataset.choice = id;
+            button.textContent = label;
+            this.collapseChoices.append(button);
+        });
+
+        if (!this.collapseGuess) {
+
+            this.collapseResult.textContent = arabic
+                ? 'التبرير يظهر بعد الترتيب. المرجع: OpenStax Astronomy 2e، القسم 21.1.'
+                : 'The justification appears after the order. Reference: OpenStax Astronomy 2e, §21.1.';
+
+            return;
+        }
+
+        const correct = gradeCollapseOrder(this.collapseGuess);
+
+        this.collapseResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'الاندماج لا يسبق الانهيار.'} السحابة تنهار، واللب يسخن في النجم الأوّلي، والاندماج يبدأ عندما تكفي حرارة اللب وكثافته لدمج الهيدروجين.`
+            : `${correct ? 'Right.' : 'Fusion does not come before the collapse.'} The cloud collapses, the core heats in the protostar, and fusion starts when the core is hot and dense enough to fuse hydrogen.`;
     }
 
 

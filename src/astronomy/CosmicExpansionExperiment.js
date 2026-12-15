@@ -8,6 +8,11 @@ import './cosmic-expansion.css';
 
 import { t, getLanguage } from '../locales/i18n.js';
 
+import {
+    gradeCenter,
+    viewFrom
+} from './expansionModel.js';
+
 
 export default class CosmicExpansionExperiment {
 
@@ -426,6 +431,7 @@ export default class CosmicExpansionExperiment {
             this.container
         );
 
+        this.appendExpansionCenter();
     }
 
 
@@ -1670,7 +1676,94 @@ export default class CosmicExpansionExperiment {
 
 
         this.updateValue();
+        this.renderExpansionCenter();
 
+    }
+
+
+    appendExpansionCenter() {
+
+        this.centerGuess = null;
+        this.referenceGalaxy = 'A';
+
+        const panel = document.createElement('section');
+
+        panel.className = 'expansion-center';
+        panel.style.pointerEvents = 'auto';
+
+        this.centerAsk = document.createElement('p');
+        this.centerChoices = document.createElement('div');
+        this.centerResult = document.createElement('p');
+
+        panel.append(this.centerAsk, this.centerChoices, this.centerResult);
+
+        this.centerChoices.addEventListener('click', event => {
+
+            const choice = event.target?.dataset?.choice;
+
+            if (!choice) {
+                return;
+            }
+
+            if (choice === 'use-b') {
+                this.referenceGalaxy = 'B';
+                this.renderExpansionCenter();
+                return;
+            }
+
+            this.centerGuess = choice;
+            this.renderExpansionCenter();
+        });
+
+        this.container.append(panel);
+        this.renderExpansionCenter();
+    }
+
+
+    renderExpansionCenter() {
+
+        if (!this.centerAsk) {
+            return;
+        }
+
+        const arabic = getLanguage() !== 'en';
+        const rows = viewFrom(this.referenceGalaxy);
+        const speeds = rows.map(row => `${row.id} ${row.speed}`).join(arabic ? '، ' : ', ');
+
+        this.centerAsk.textContent = arabic
+            ? `المرجع الآن المجرة ${this.referenceGalaxy}. لماذا ليس للرسم مركز؟`
+            : `The reference is now galaxy ${this.referenceGalaxy}. Why does the drawing have no center?`;
+
+        this.centerChoices.replaceChildren();
+
+        [
+            ['use-b', arabic ? 'انقل المرجع إلى المجرة B' : 'Switch the reference to galaxy B'],
+            ['no-center', arabic ? 'كل مجرة ترى الأبعد تبتعد أسرع' : 'Every galaxy sees farther ones recede faster'],
+            ['galaxy-a', arabic ? 'المجرة A هي مركز الكون' : 'Galaxy A is the center of the universe']
+        ].forEach(([id, label]) => {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.dataset.choice = id;
+            button.textContent = label;
+            this.centerChoices.append(button);
+        });
+
+        if (!this.centerGuess) {
+
+            this.centerResult.textContent = arabic
+                ? `السرعات من ${this.referenceGalaxy}: ${speeds} كم/ث. H0 التعليمي 70 كم/ث لكل ميغابارسك. التفسير يظهر بعد الاختيار. المرجع: OpenStax Astronomy 2e، القسم 26.5.`
+                : `Speeds from ${this.referenceGalaxy}: ${speeds} km/s. The teaching H0 is 70 km/s per megaparsec. The explanation appears after the choice. Reference: OpenStax Astronomy 2e, §26.5.`;
+
+            return;
+        }
+
+        const correct = gradeCenter(this.centerGuess);
+
+        this.centerResult.textContent = arabic
+            ? `${correct ? 'صحيح.' : 'لا توجد مجرة مميزة.'} من ${this.referenceGalaxy} السرعات ${speeds} كم/ث. نقل المرجع يغيّر الأرقام ولا يخلق مركزًا، لأن الأبعد يبتعد أسرع حول كل مجرة.`
+            : `${correct ? 'Right.' : 'No galaxy is special.'} From ${this.referenceGalaxy} the speeds are ${speeds} km/s. Switching the reference changes the numbers and does not create a center, because farther galaxies recede faster around every galaxy.`;
     }
 
 

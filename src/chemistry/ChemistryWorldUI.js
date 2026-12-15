@@ -8,6 +8,8 @@ import AtomicStructureExperiment from './atomic/AtomicStructureExperiment.js';
 
 import ChemicalBondsExperiment from './bonds/ChemicalBondsExperiment.js';
 
+import PeriodicTableExperiment from './periodic/PeriodicTableExperiment.js';
+
 import {
     t,
     getLanguage
@@ -84,6 +86,12 @@ export default class ChemistryWorldUI {
         this.chemicalBondsExperiment =
             new ChemicalBondsExperiment(
                 this.scene,
+                this
+            );
+
+
+        this.periodicTableExperiment =
+            new PeriodicTableExperiment(
                 this
             );
 
@@ -170,7 +178,7 @@ export default class ChemistryWorldUI {
             {
                 id: 'periodicTable',
                 symbol: '▦',
-                available: false
+                available: true
             },
 
             {
@@ -581,6 +589,17 @@ export default class ChemistryWorldUI {
 
         }
 
+
+        if (
+            this.periodicTableExperiment &&
+            typeof this.periodicTableExperiment.updateLanguage ===
+            'function'
+        ) {
+
+            this.periodicTableExperiment.updateLanguage();
+
+        }
+
     }
 
 
@@ -692,6 +711,60 @@ export default class ChemistryWorldUI {
             }
 
             return;
+
+        }
+
+
+        if (
+            experimentId ===
+            'periodicTable'
+        ) {
+
+            this.openPeriodicTable();
+
+        }
+
+    }
+
+
+    /* =====================================================
+       PERIODIC TABLE
+       ===================================================== */
+
+    openPeriodicTable() {
+
+        if (
+            this.atomicStructureExperiment &&
+            typeof this.atomicStructureExperiment.hide ===
+            'function'
+        ) {
+
+            this.atomicStructureExperiment.hide();
+
+        }
+
+
+        this.hide();
+
+
+        if (
+            this.parentUI &&
+            typeof this.parentUI.hide ===
+            'function'
+        ) {
+
+            this.parentUI.hide();
+
+        }
+
+
+        if (
+            this.periodicTableExperiment &&
+            typeof this.periodicTableExperiment.show ===
+            'function'
+        ) {
+
+            this.periodicTableExperiment.show();
 
         }
 
@@ -860,6 +933,19 @@ export default class ChemistryWorldUI {
 
         }
 
+
+        if (
+            this.periodicTableExperiment &&
+            typeof this.periodicTableExperiment.update ===
+            'function'
+        ) {
+
+            this.periodicTableExperiment.update(
+                delta
+            );
+
+        }
+
     }
 
 
@@ -908,6 +994,19 @@ export default class ChemistryWorldUI {
 
         }
 
+
+        if (
+            this.periodicTableExperiment &&
+            typeof this.periodicTableExperiment.setScene ===
+            'function'
+        ) {
+
+            this.periodicTableExperiment.setScene(
+                scene
+            );
+
+        }
+
     }
 
 
@@ -947,10 +1046,24 @@ export default class ChemistryWorldUI {
         }
 
 
+        if (
+            this.periodicTableExperiment &&
+            typeof this.periodicTableExperiment.destroy ===
+            'function'
+        ) {
+
+            this.periodicTableExperiment.destroy();
+
+        }
+
+
         this.atomicStructureExperiment =
             null;
 
         this.chemicalBondsExperiment =
+            null;
+
+        this.periodicTableExperiment =
             null;
 
 
