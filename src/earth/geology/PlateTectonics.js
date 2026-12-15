@@ -2045,8 +2045,8 @@ export default class PlateTectonics {
         const correct = gradeBoundary('apart', this.boundaryGuess) && apart.type === 'divergent'
 
         this.boundaryResult.textContent = arabic
-            ? `${correct ? 'صحيح.' : 'التباعد حدّ تباعدي.'} تباعد: ${apart.landforms.join(' و')}. تقارب: ${together.landforms.join(' و')}. انزلاق: ${past.landforms.join(' و')}.`
-            : `${correct ? 'Right.' : 'Moving apart is a divergent boundary.'} Apart: ${apart.landforms.join(' and ')}. Together: ${together.landforms.join(' and ')}. Sliding past: ${past.landforms.join(' and ')}.`
+            ? `${correct ? 'صحيح.' : 'التباعد حدّ تباعدي.'} تباعد: ${list(apart.landforms)}. تقارب: ${list(together.landforms)}. انزلاق: ${list(past.landforms)}.`
+            : `${correct ? 'Right.' : 'Moving apart is a divergent boundary.'} Apart: ${list(apart.landforms)}. Together: ${list(together.landforms)}. Sliding past: ${list(past.landforms)}.`
     }
 
 
