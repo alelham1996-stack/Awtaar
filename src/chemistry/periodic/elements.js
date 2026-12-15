@@ -23,6 +23,38 @@
 export const SHELL_CAPACITIES = [2, 8, 8]
 
 
+/*
+ * Text names for the colours on the table.
+ * A colour alone is not the category.
+ */
+export const CATEGORY_LABELS = {
+    nonmetal: {
+        ar: 'لافلز',
+        en: 'Nonmetal'
+    },
+    noble: {
+        ar: 'غاز نبيل',
+        en: 'Noble gas'
+    },
+    alkali: {
+        ar: 'فلز قلوي',
+        en: 'Alkali metal'
+    },
+    alkaline: {
+        ar: 'فلز قلوي ترابي',
+        en: 'Alkaline earth metal'
+    },
+    metalloid: {
+        ar: 'شبه فلز',
+        en: 'Metalloid'
+    },
+    postTransition: {
+        ar: 'فلز بعد انتقالي',
+        en: 'Post-transition metal'
+    }
+}
+
+
 export const ELEMENTS = [
     {
         z: 1,

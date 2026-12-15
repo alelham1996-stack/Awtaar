@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+    CATEGORY_LABELS,
     ELEMENTS,
     shellCounts
 } from '../src/chemistry/periodic/elements.js'
@@ -65,6 +66,18 @@ test(
         assert.equal(
             elementByZ(5).group,
             13
+        )
+
+        ELEMENTS.forEach(
+            element => {
+
+                const labels =
+                    CATEGORY_LABELS[element.category]
+
+                assert.ok(labels)
+                assert.ok(labels.ar.length > 0)
+                assert.ok(labels.en.length > 0)
+            }
         )
     }
 )

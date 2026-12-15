@@ -18,6 +18,7 @@ import {
 } from '../../locales/i18n.js'
 
 import {
+    CATEGORY_LABELS,
     ELEMENTS,
     shellCounts
 } from './elements.js'
@@ -84,6 +85,8 @@ const COPY = {
         isotopeYes: 'كلاهما كربون. النظيران يتفقان في عدد البروتونات ويختلفان في النيوترونات.',
         isotopeNo: 'عدّ البروتونات في النواتين. الرمز يتحدد بها.',
         exercise: 'ذرة التمرين',
+        category: 'الفئة',
+        legend: 'فئات العناصر',
         chose: (name, symbol) => `اخترت ${name} (${symbol}).`,
         cloudHidden: 'السحابة الإلكترونية مخفية. انظر إلى النواة.',
         source: 'المرجع: OpenStax Chemistry 2e، القسم 2.3 والقسم 2.5. أوزان ذرية مختصرة للتدريس وفق أسلوب IUPAC، وليست بثًا مباشرًا. حدود توزيع الإلكترونات المبسّط مذكورة في الخطة (15 ديسمبر 2026).'
@@ -133,6 +136,8 @@ const COPY = {
         isotopeYes: 'Both are carbon. Isotopes share a proton count and differ in neutrons.',
         isotopeNo: 'Count the protons in the two nuclei. The symbol follows that count.',
         exercise: 'Exercise atom',
+        category: 'Category',
+        legend: 'Element categories',
         chose: (name, symbol) => `You chose ${name} (${symbol}).`,
         cloudHidden: 'The electron cloud is hidden. Look at the nucleus.',
         source: 'Reference: OpenStax Chemistry 2e, §2.3 and §2.5. Abridged teaching weights follow the IUPAC style and are not a live feed. The limit of the simplified electron picture is the one named in the plan (15 Dec 2026).'
@@ -235,6 +240,12 @@ export default class PeriodicTableExperiment {
 
         this.grid.className = 'awtaar-periodic-grid'
         this.grid.setAttribute('role', 'grid')
+
+        this.legend =
+            document.createElement('ul')
+
+        this.legend.className =
+            'awtaar-periodic-legend'
 
         this.cells = new Map()
 
@@ -344,6 +355,7 @@ export default class PeriodicTableExperiment {
             this.stepList,
             this.prompt,
             this.actions,
+            this.legend,
             this.layout,
             this.isotopeBox,
             this.feedbackNode,
@@ -670,6 +682,10 @@ export default class PeriodicTableExperiment {
 
         return [
             [text(language, 'exercise'), heading],
+            [
+                text(language, 'category'),
+                CATEGORY_LABELS[element.category][language]
+            ],
             [text(language, 'period'), String(element.period)],
             [text(language, 'group'), String(element.group)],
             [text(language, 'relative'), String(element.relativeAtomicMass)],
@@ -815,6 +831,29 @@ export default class PeriodicTableExperiment {
                 ? text(language, 'why')
                 : text(language, prompts[this.step])
 
+        this.legend.replaceChildren()
+
+        this.legend.setAttribute(
+            'aria-label',
+            text(language, 'legend')
+        )
+
+        Object.entries(CATEGORY_LABELS).forEach(
+            ([id, labels]) => {
+
+                const item =
+                    document.createElement('li')
+
+                item.className =
+                    `is-${id}`
+
+                item.textContent =
+                    labels[language]
+
+                this.legend.append(item)
+            }
+        )
+
         this.renderActions()
 
         this.cells.forEach(
@@ -830,9 +869,12 @@ export default class PeriodicTableExperiment {
                         ? element.nameAr
                         : element.nameEn
 
+                const category =
+                    CATEGORY_LABELS[element.category][language]
+
                 button.setAttribute(
                     'aria-label',
-                    `${element.symbol} ${name} ${element.z}`
+                    `${element.symbol}, ${name}, ${category}, ${element.z}`
                 )
 
                 button.classList.toggle(

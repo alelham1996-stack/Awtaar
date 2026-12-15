@@ -140,6 +140,53 @@
     outline-offset: 2px;
 }
 
+.awtaar-periodic-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 8px auto 0;
+    padding: 0;
+    list-style: none;
+}
+
+.awtaar-periodic-legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.awtaar-periodic-legend li::before {
+    content: '';
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.awtaar-periodic-legend .is-nonmetal {
+    color: #8eb4e8;
+}
+
+.awtaar-periodic-legend .is-noble {
+    color: #b7b0e6;
+}
+
+.awtaar-periodic-legend .is-alkali {
+    color: #e0a0a0;
+}
+
+.awtaar-periodic-legend .is-alkaline {
+    color: #e0b98a;
+}
+
+.awtaar-periodic-legend .is-metalloid {
+    color: #8ed4c4;
+}
+
+.awtaar-periodic-legend .is-postTransition {
+    color: #9ec8de;
+}
+
 .awtaar-periodic-cell.is-nonmetal {
     background: #1d4e89;
 }
