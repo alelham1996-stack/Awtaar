@@ -18,6 +18,10 @@ import {
 } from '../../locales/i18n.js'
 
 import {
+    keepFocusIn
+} from '../../ui/focusTrap.js'
+
+import {
     CATEGORY_LABELS,
     ELEMENTS,
     shellCounts
@@ -164,6 +168,7 @@ export default class PeriodicTableExperiment {
         this.visible = false
         this.language = 'ar'
         this.selectedZ = 8
+        this.focusZ = 8
         this.step = 0
         this.atom = { ...OXYGEN_SAMPLE }
         this.cloudHidden = false
@@ -249,6 +254,21 @@ export default class PeriodicTableExperiment {
 
         this.cells = new Map()
 
+        this.rowElements = [0, 1, 2].map(
+            () => {
+
+                const row =
+                    document.createElement('div')
+
+                row.className =
+                    'awtaar-periodic-row'
+
+                row.setAttribute('role', 'row')
+                this.grid.append(row)
+                return row
+            }
+        )
+
         ELEMENTS.forEach(
             element => {
 
@@ -263,15 +283,16 @@ export default class PeriodicTableExperiment {
                     String(element.z)
 
                 button.setAttribute('role', 'gridcell')
+                button.tabIndex =
+                    element.z === this.focusZ
+                        ? 0
+                        : -1
 
                 const cell =
                     compactCell(element)
 
                 button.style.gridColumn =
                     String(cell.column + 1)
-
-                button.style.gridRow =
-                    String(cell.row + 1)
 
                 const symbol =
                     document.createElement('span')
@@ -298,7 +319,7 @@ export default class PeriodicTableExperiment {
                 )
 
                 this.cells.set(element.z, button)
-                this.grid.append(button)
+                this.rowElements[cell.row].append(button)
             }
         )
 
@@ -370,6 +391,11 @@ export default class PeriodicTableExperiment {
                 if (event.key === 'Escape') {
                     this.close()
                 }
+
+                keepFocusIn(
+                    event,
+                    this.container
+                )
             }
         )
 
@@ -393,23 +419,41 @@ export default class PeriodicTableExperiment {
             arrows[event.key]
 
         if (!direction) {
-
-            if (event.key === 'Enter') {
-                this.choose(z)
-            }
-
             return
         }
 
         event.preventDefault()
 
-        const next =
+        this.moveFocus(
             neighborZ(z, direction)
+        )
+    }
+
+
+    moveFocus(
+        z
+    ) {
+
+        this.focusZ = z
+
+        this.cells.forEach(
+            (button, cellZ) => {
+
+                button.tabIndex =
+                    cellZ === z
+                        ? 0
+                        : -1
+            }
+        )
 
         const button =
-            this.cells.get(next)
+            this.cells.get(z)
 
-        if (button) {
+        if (
+            button &&
+            document.activeElement !== button
+        ) {
+
             button.focus()
         }
     }
@@ -420,6 +464,7 @@ export default class PeriodicTableExperiment {
     ) {
 
         this.selectedZ = z
+        this.moveFocus(z)
 
         const picked =
             elementByZ(z)

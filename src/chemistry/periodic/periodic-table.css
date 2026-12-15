@@ -104,9 +104,15 @@
 }
 
 .awtaar-periodic-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    direction: ltr;
+}
+
+.awtaar-periodic-row {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    grid-template-rows: repeat(3, auto);
     gap: 8px;
     direction: ltr;
 }

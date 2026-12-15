@@ -19,6 +19,10 @@ import {
 } from '../../locales/i18n.js'
 
 import {
+    keepFocusIn
+} from '../../ui/focusTrap.js'
+
+import {
     EARTH_GRAVITY,
     GRAVITY,
     RELEASE_ANGLE_DEG,
@@ -749,6 +753,21 @@ export default class PendulumExperiment {
             this.source
         )
 
+        this.container.addEventListener(
+            'keydown',
+            event => {
+
+                if (event.key === 'Escape') {
+                    this.close()
+                }
+
+                keepFocusIn(
+                    event,
+                    this.container
+                )
+            }
+        )
+
         document.body.append(this.container)
         this.draw()
     }
@@ -1114,6 +1133,13 @@ export default class PendulumExperiment {
 
         const context =
             this.context
+
+        if (
+            !context
+        ) {
+
+            return
+        }
 
         const width =
             this.canvas.width
